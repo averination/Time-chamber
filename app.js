@@ -75,9 +75,9 @@ $('cta').onclick=()=>chap(0);
 let mod=null;
 function build(k){
  if(story===k)return;story=k;const s=S[k],r=$('story');r.replaceChildren();const w=el('<div class="tale"></div>');r.append(w);mod=mountStory(w,s,{tone:()=>{}});
- const n=(k+1)%N,x=S[n],q=PAL[x.id],dk=x.id==='you',f=el(`<section id="fin" class="s" data-t="ink"><div class="fst"><div class="slot"></div><div><h2></h2><p></p><button class="btn"></button></div></div><button id="nx" style="--paper:${q[0]};--ink:${q[1]};--acc:${q[2]};background:${dk?q[1]:q[0]};color:${dk?q[0]:q[2]}"><span class="nt">${nb(x.tease)}</span><span class="ny">${digits(x.y,1)}</span><img src="img/${x.id}.webp" alt=""><span class="btn">Поехали</span></button></section>`);
+ const n=(k+1)%N,x=S[n],q=PAL[x.id],dk=x.id==='you',f=el(`<section id="fin" class="s" data-t="ink"><div class="fst"><div class="slot"></div><div><h2></h2><p></p><button class="btn"></button></div></div><button id="nx" style="--paper:${q[0]};--ink:${q[1]};--acc:${q[2]};background:${dk?q[1]:q[0]};color:${dk?q[0]:q[2]}"><span class="nt">${nb(x.tease)}</span><span class="ny">${digits(x.y,1)}</span><img src="img/${x.id}.webp" alt=""><span class="btn">В следующий зал</span></button></section>`);
  f.querySelector('#nx').onclick=()=>ride(n);
- const paint=()=>{const ok=stamps.has(s.id),m=stamps.size,sl=f.querySelector('.slot');f.querySelector('.fst h2').textContent=ok?m===N?'Все десять!':'Есть штамп':'Отметься';f.querySelector('.fst p').textContent=ok?m===N?'Паспорт полный. Забирай открытку':`Уже ${m} из ${N}. Собери все и хвастайся`:'За каждую станцию полагается штамп в паспорт';f.querySelector('.fst .btn').classList.toggle('go',ok);f.querySelector('.fst .btn').textContent=ok?'Открыть паспорт':'Поставить штамп';if(ok&&!sl.firstChild)sl.append(stamp(s))};
+ const paint=()=>{const ok=stamps.has(s.id),m=stamps.size,sl=f.querySelector('.slot');f.querySelector('.fst h2').textContent=ok?m===N?'Все десять!':'Есть штамп':'Отметься';f.querySelector('.fst p').textContent=ok?m===N?'Паспорт полный. Забирай открытку':`Уже ${m} из ${N}. Собери все и хвастайся`:'За каждый зал полагается штамп в паспорт';f.querySelector('.fst .btn').classList.toggle('go',ok);f.querySelector('.fst .btn').textContent=ok?'Открыть паспорт':'Поставить штамп';if(ok&&!sl.firstChild)sl.append(stamp(s))};
  f.querySelector('.fst .btn').onclick=()=>{if(stamps.has(s.id)){passport();return}stamps.add(s.id);store.set('stamps',[...stamps]);count();paint();f.querySelector('.slot').classList.add('hit');f.classList.add('shk');setTimeout(()=>thud(1.2),190);try{navigator.vibrate?.(40)}catch{}};
  paint();r.append(f);fitNx();
  $('snav').replaceChildren(...mod.names.map((c,i)=>{const b=el(`<button><span>${c}</span></button>`);b.setAttribute('aria-label',c);b.onclick=()=>chap(i);return b}));mod.frame()}
@@ -87,7 +87,7 @@ function fitNx(){const n=document.getElementById('nx');if(!n||story<0)return;con
  const x=port?clamp(W/2-c.fx*iw,W-iw,0):(W-iw)/2,bot=st+hh,y=bot-c.yb*ih,cx=port?W/2*(1+(c.l||0)*.5):clamp(x+c.cx*iw,w/2+W*.02,W-w/2-W*.02),i=n.querySelector('img'),q=n.querySelector('.ny').style;
  q.cssText=`left:${cx-w/2}px;top:${bot-hh}px;width:${w}px;height:${hh}px`;i.style.cssText=`left:${x}px;top:${y}px;width:${iw}px;height:${ih}px`;n.style.setProperty('--nb',y+ih-2+'px')}
 function chap(i){build(Math.round(p));mod.secs[i].scrollIntoView({behavior:calm?'auto':'smooth'})}
-function ride(k){const v=$('veil');v.classList.add('on');setTimeout(()=>{scrollTo(0,0);fly=0;p=k===0?0:k-.45;near=-1;make(k);place(sc[k]);draw();story=-1;settle(k);build(k);run(p,k,900,mark);v.classList.remove('on');stage.focus?.()},320)}
+function ride(k){const v=$('veil');v.classList.add('on');setTimeout(()=>{scrollTo(0,0);fly=0;p=k===0?0:k-.45;near=-1;make(k);place(sc[k]);draw();story=-1;settle(k);build(k);run(p,k,900,mark);barUp();v.classList.remove('on');stage.focus?.()},320)}
 function onScroll(){
  fly=calm?0:clamp(scrollY/(H*.9));dirty=true;const ch=mod?mod.secs:[],inS=scrollY>H*.8&&ch.length;let cur=0;const f=$('fin'),end=f&&f.getBoundingClientRect().top<H*.6;
  $('snav').classList.toggle('on',!!inS&&!end);
@@ -112,18 +112,18 @@ function hint(on){$('hint').classList.toggle('on',!!on);if(!on)clearTimeout(hint
 
 // ── окна
 document.querySelectorAll('dialog .x').forEach(b=>b.onclick=()=>b.parentNode.close());
-$('lst').append(...S.map((s,k)=>{const l=el(`<li><button><b>${s.y}</b><span>${s.id==='you'?'Ты тут':s.n}</span><small></small></button></li>`);l.firstChild.onclick=()=>{$('dAll').close();if(scrollY>10)ride(k);else to(k)};return l}));
-$('bAll').onclick=()=>{[...$('lst').children].forEach((l,k)=>l.querySelector('small').textContent=stamps.has(S[k].id)?'Штамп есть':'');$('dAll').showModal();$('dAll').scrollTop=0};
+$('lst').append(...S.map((s,k)=>{const l=el(`<li><button><b>${s.y}</b><span>${s.id==='you'?'Григорианский календарь':s.n}</span><small></small></button></li>`);l.firstChild.onclick=()=>{$('dAll').close();if(scrollY>10)ride(k);else to(k)};return l}));
+$('bAll').onclick=()=>{[...$('lst').children].forEach((l,k)=>l.querySelector('small').textContent=S[k].id==='you'?'Ты тут'+(stamps.has('you')?', штамп есть':''):stamps.has(S[k].id)?'Штамп есть':'');$('dAll').showModal();$('dAll').scrollTop=0};
 $('bPas').onclick=()=>passport();
 $('bSnd').onclick=()=>{audio(!sound);$('bSnd').setAttribute('aria-pressed',sound);$('bSnd').firstChild.textContent='Звук';if(sound)mood(S[near].id)};
 function count(){$('cnt').hidden=!stamps.size;$('cnt').textContent=stamps.size;$('bPas').setAttribute('aria-label',`Паспорт, штампов: ${stamps.size}`)}
 let sid=0;
 function stamp(s){const b=box(String(s.y)),w=Math.min(150,62*b.w/b.h*1.2),i='sp'+sid++,sx=w/b.w,sy=62/b.h;
- return el(`<svg class="stamp" viewBox="0 0 240 240" style="--k:${s.c}" role="img" aria-label="Штамп: ${s.t}"><defs><path id="${i}" d="M120 120m-89 0a89 89 0 1 1 178 0a89 89 0 1 1 -178 0"/><path id="${i}b" d="M120 120m-102 0a102 102 0 0 0 204 0"/></defs><g fill="none" stroke="currentColor"><circle cx="120" cy="120" r="115" stroke-width="5"/><circle cx="120" cy="120" r="78" stroke-width="2.5"/></g><text class="l"><textPath href="#${i}" startOffset="25%" text-anchor="middle">${(s.id==='you'?'Я тут':s.t).toUpperCase()}</textPath></text><text class="l"><textPath href="#${i}b" startOffset="50%" text-anchor="middle">КАБИНЕТ ВРЕМЕНИ</textPath></text><g transform="translate(${120-w/2} 89) scale(${sx} ${sy})"><text x="${b.x}" y="${b.y}" font-size="200">${s.y}</text></g></svg>`)}
+ return el(`<svg class="stamp" viewBox="0 0 240 240" style="--k:${s.c}" role="img" aria-label="Штамп: ${s.t}"><defs><path id="${i}" d="M120 120m-89 0a89 89 0 1 1 178 0a89 89 0 1 1 -178 0"/><path id="${i}b" d="M120 120m-102 0a102 102 0 0 0 204 0"/></defs><g fill="none" stroke="currentColor"><circle cx="120" cy="120" r="115" stroke-width="5"/><circle cx="120" cy="120" r="78" stroke-width="2.5"/></g><text class="l"><textPath href="#${i}" startOffset="25%" text-anchor="middle">${s.t.toUpperCase()}</textPath></text><text class="l"><textPath href="#${i}b" startOffset="50%" text-anchor="middle">КАБИНЕТ ВРЕМЕНИ</textPath></text><g transform="translate(${120-w/2} 89) scale(${sx} ${sy})"><text x="${b.x}" y="${b.y}" font-size="200">${s.y}</text></g></svg>`)}
 
 // ── паспорт и открытка
 let pick=null,cardT=0;
-function passport(){const m=stamps.size;$('pT').textContent=m===N?'Паспорт полный':m?`${m} из ${N}`:'Паспорт пока пустой';
+function passport(){const m=stamps.size;const nxt=S.map((_,j)=>(Math.max(0,near)+j)%N).find(j=>!stamps.has(S[j].id));$('pT').textContent=m===N?'Все десять собраны':m?`${m} из ${N} штампов`:'Собери десять штампов';$('pX').textContent=m===N?'Ты обошёл весь кабинет. Забирай открытку и хвастайся':m?'Они уже на открытке. Пройди остальные залы, и паспорт будет полным':'Это твой паспорт по кабинету времени. Дочитай зал до конца и поставь штамп: он появится здесь и на открытке для сторис';$('pGo').hidden=m===N;if(m<N){$('pGo').textContent=(m?'Дальше: ':'Начать: ')+S[nxt].t;$('pGo').onclick=()=>{$('dPas').close();ride(nxt)}}
  $('sts').replaceChildren(...S.map((s,k)=>{const ok=stamps.has(s.id),b=el(`<button class="${ok?'ok':''}" aria-label="${s.t}${ok?', штамп есть':', штампа нет'}">${ok?'':s.y}</button>`);if(ok)b.append(stamp(s));b.onclick=()=>{$('dPas').close();ride(k)};return b}));
  pick=pick??Math.max(0,near);$('pick').replaceChildren(...S.map((s,k)=>{const b=el(`<button aria-pressed="${k===pick}" class="${k===pick?'on':''}" aria-label="${s.t}, ${s.y}">${s.y}</button>`);b.onclick=()=>{pick=k;[...$('pick').children].forEach((x,j)=>{x.classList.toggle('on',j===k);x.setAttribute('aria-pressed',j===k)});card()};return b}));
  if(!$('dPas').open){$('dPas').showModal();$('dPas').scrollTop=0}card()}
@@ -141,14 +141,24 @@ async function card(){const my=++cardT,s=S[pick],[pa,nk,ac]=PAL[s.id],dk=s.id===
  const got=S.filter(q=>stamps.has(q.id)),r=got.length>5?84:96;got.forEach((q,i)=>{const cx=60+r/2+i*(r+13);x.save();x.translate(cx,1690);x.rotate((i%3-1)*.16);x.strokeStyle=x.fillStyle=pa;x.lineWidth=4;x.beginPath();x.arc(0,0,r/2-3,0,7);x.stroke();const bb=box(String(q.y)),hh=r*.36,ww=Math.min(r*.68,hh*bb.w/bb.h);x.scale(ww/bb.w,hh/bb.h);x.font='200px Year';x.fillText(q.y,-bb.w/2+bb.x,bb.y-bb.h/2);x.restore()});
  x.fillStyle=pa;x.font='26px Mono';x.fillText('Кабинет времени',62,1840);if(got.length){x.textAlign='right';x.fillText(`${got.length} из ${N}`,w-62,1840);x.textAlign='left'}
  try{$('cImg').src=c.toDataURL('image/jpeg',.92)}catch{return}card.c=c;$('cImg').alt=`Открытка: с Новым ${s.y}-м годом`}
-$('cP').textContent='Выбери год. На телефоне зажми картинку и сохрани, на компьютере правая кнопка';
+$('cP').textContent='Выбери год. Чтобы сохранить, зажми картинку';
 const blob=()=>new Promise(r=>card.c.toBlob(r,'image/jpeg',.92)),fn=()=>`s-novym-${S[pick].y}.jpg`;
 (async()=>{let dl=null;const btn=$('cSave');try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch{}
- const alone=(()=>{try{return self===top}catch{return false}})();if(!dl&&!alone)return;btn.hidden=false;
+ const alone=(()=>{try{return self===top}catch{return false}})();if(!dl&&!alone)return;btn.hidden=false;$('cP').textContent='Выбери год';
  btn.onclick=async()=>{if(!card.c)return;const b=await blob();try{if(dl){await dl.save({filename:fn(),data:b});return}
   const f=new File([b],fn(),{type:'image/jpeg'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn();a.click()}catch{btn.textContent='Не вышло. Зажми картинку'}}})();
-$('cr').innerHTML=`<b>Откуда картинки.</b> Всё с Wikimedia Commons. Кадрировано, вырезано и переведено в гравюру.<ul>${CREDITS.map(c=>`<li>${c[0]}: ${c[1]}, ${c[2]}</li>`).join('')}</ul>Годы посчитаны на 1 января 2027-го. Даты лунных календарей примерные: в жизни их уточняют по небу. <br><b>averination</b> и <b>ly_valery</b>`;
+$('cr').innerHTML=`<p>Всё с Wikimedia Commons. Мы кадрировали, вырезали и перевели в гравюру.</p><ul>${CREDITS.map(c=>`<li>${c[0]}: ${c[1]}, ${c[2]}</li>`).join('')}</ul><p>Годы посчитаны на 1 января 2027-го. Даты лунных календарей примерные: в жизни их уточняют по небу</p>`;
+$('bCr').onclick=()=>{$('dCr').showModal();$('dCr').scrollTop=0};
+
+// ── своя полоса прокрутки: родная спрятана, колесо и клавиши работают как обычно
+function bar(host,box){const b=el('<div class="sb" aria-hidden="true"><i></i></div>'),t=b.firstChild;host.append(b);let g=null;
+ const m=()=>{const v=box.clientHeight,f=box.scrollHeight,h=Math.max(48,v*v/f);return{v,f,h,r:(v-h)/Math.max(1,f-v)}};
+ const up=()=>{const{v,f,h,r}=m();b.hidden=f<=v+2;t.style.height=h+'px';t.style.transform=`translateY(${box.scrollTop*r}px)`;if(host===document.body)b.dataset.t=$('top').dataset.t;else b.dataset.t='ink'};
+ b.onpointerdown=e=>{const{h,r}=m(),y=t.getBoundingClientRect().top;if(e.clientY<y||e.clientY>y+h)box.scrollTo({top:(e.clientY-h/2)/r,behavior:'instant'});g={y:e.clientY,s:box.scrollTop};b.setPointerCapture(e.pointerId);b.classList.add('on');e.preventDefault()};
+ b.onpointermove=e=>{if(g)box.scrollTo({top:g.s+(e.clientY-g.y)/m().r,behavior:'instant'})};b.onpointerup=b.onpointercancel=()=>{g=null;b.classList.remove('on')};
+ (host===document.body?window:box).addEventListener('scroll',up,{passive:true});new ResizeObserver(up).observe(host===document.body?host:box.querySelector('.in'));addEventListener('resize',up);up();return up}
+const barUp=bar(document.body,document.documentElement);['dAll','dPas','dCr'].forEach(d=>bar($(d),$(d)));
 
 // ── старт
 function size(){W=stage.clientWidth;H=stage.clientHeight;sc.forEach(o=>o&&place(o));mod?.resize();fitNx();dirty=true}
