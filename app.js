@@ -94,7 +94,7 @@ function onScroll(){
  ch.forEach((e,i)=>{const r=e.getBoundingClientRect(),q=clamp((H*.6-r.top)/r.height);if(r.top<H*.5)cur=i;$('snav').children[i]?.style.setProperty('--f',q.toFixed(3))});
  [...$('snav').children].forEach((b,i)=>b.classList.toggle('on',i===cur));mod?.frame();
  const at=y=>{const e=document.elementsFromPoint(W/2,y).find(z=>z.matches?.('.s,#nx'));return e?e.id==='nx'?(e.style.background.includes('17, 16')?'ink':'paper'):e.dataset.t:'ink'},T=$('top'),tn=inS?at(60):S[Math.max(0,near)].id==='you'?'ink':'paper';T.classList.toggle('bar',!!inS);T.dataset.t=scrollY>H*.45&&!inS?'ink':tn;if(inS)$('snav').dataset.t=at(H-50);
- $('brand').textContent=inS?`↑ ${S[near].id==='you'?'2027':S[near].t}`:'Палата времени'}
+ $('brand').textContent=inS?`↑ ${S[near].id==='you'?'2027':S[near].t}`:'Кабинет времени'}
 addEventListener('scroll',onScroll,{passive:true});
 $('brand').onclick=()=>scrollTo({top:0,behavior:calm?'auto':'smooth'});
 
@@ -139,7 +139,7 @@ async function card(){const my=++cardT,s=S[pick],[pa,nk,ac]=PAL[s.id],dk=s.id===
  x.fillStyle=pa;x.font='188px Lebowski';x.letterSpacing='-4px';['С НОВЫМ',`${s.y}-М ГОДОМ!`].forEach((t,i)=>{const q=Math.min(1,960/x.measureText(t).width);x.save();x.translate(58,1300+i*176);x.scale(q,1);x.fillText(t,0,0);x.restore()});
  x.letterSpacing='0px';x.font='600 42px Text';x.fillText(s.id==='you'?'Ну, это смотря где':s.n+(s.no?', тут он уже идёт':''),62,1552);
  const got=S.filter(q=>stamps.has(q.id)),r=got.length>5?84:96;got.forEach((q,i)=>{const cx=60+r/2+i*(r+13);x.save();x.translate(cx,1690);x.rotate((i%3-1)*.16);x.strokeStyle=x.fillStyle=pa;x.lineWidth=4;x.beginPath();x.arc(0,0,r/2-3,0,7);x.stroke();const bb=box(String(q.y)),hh=r*.36,ww=Math.min(r*.68,hh*bb.w/bb.h);x.scale(ww/bb.w,hh/bb.h);x.font='200px Year';x.fillText(q.y,-bb.w/2+bb.x,bb.y-bb.h/2);x.restore()});
- x.fillStyle=pa;x.font='26px Mono';x.fillText('Палата времени',62,1840);if(got.length){x.textAlign='right';x.fillText(`${got.length} из ${N}`,w-62,1840);x.textAlign='left'}
+ x.fillStyle=pa;x.font='26px Mono';x.fillText('Кабинет времени',62,1840);if(got.length){x.textAlign='right';x.fillText(`${got.length} из ${N}`,w-62,1840);x.textAlign='left'}
  try{$('cImg').src=c.toDataURL('image/jpeg',.92)}catch{return}card.c=c;$('cImg').alt=`Открытка: с Новым ${s.y}-м годом`}
 $('cP').textContent='Выбери год. На телефоне зажми картинку и сохрани, на компьютере правая кнопка';
 const blob=()=>new Promise(r=>card.c.toBlob(r,'image/jpeg',.92)),fn=()=>`s-novym-${S[pick].y}.jpg`;
