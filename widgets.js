@@ -86,7 +86,7 @@ const W_={
  born(o={},st){const id='by-'+st.id;
   const e=el(`<div class="born${o.eras?' be':''}"><label for="${id}">Мой год рождения<input id="${id}" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="off"></label><output for="${id}"></output></div>`),i=e.querySelector('input'),u=e.querySelector('output');
   const show=()=>{const y=+i.value;if(!/^\d{4}$/.test(i.value)){u.innerHTML=o.eras?`<p class="say">Впиши год, и мы скажем, какая тогда шла эпоха</p><div class="er5">${ERA.map(x=>`<span><img src="img/${x.im}.webp" alt="">${x.n}</span>`).join('')}</div>`:'<p class="say">Впиши четыре цифры, остальное посчитаем</p>';return}
-   if(y<1900||y>2027){u.innerHTML=`<p class="say">${y>2027?'Ого, гость из будущего. Нам бы что-нибудь до 2027-го':'Крепкое здоровье! Но считаем с 1900-го'}</p>`;return}
+   if(y<1910||y>2027){u.innerHTML=`<p class="say">${y>2027?'Ого, гость из будущего. Нам бы что-нибудь до 2027-го':'Старейшему человеку на Земле 116. Ты точно не ошибся годом?'}</p>`;return}
    bornYear=i.value;store.set('born',bornYear);
    if(o.all){u.innerHTML=`<ul>${STATIONS.map(s=>{const r=CAL[s.id](y);return`<li><b>${r.y[r.y.length-1]}</b>${s.id==='you'?'Тут':s.t}</li>`}).join('')}</ul>`;return}
    if(o.eras){const j=ERA.findLastIndex(x=>x.a<=y),x=ERA[j],p=ERA[j-1],sp=x.a===y&&p,D={1912:['30 июля',0],1926:['25 декабря',0],1989:['8 января',1],2019:['1 мая',1]}[y],m=sp&&!D[1]?p:x,n=y-m.a+1;
