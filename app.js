@@ -1,0 +1,164 @@
+{
+const $=i=>document.getElementById(i),S=STATIONS,N=S.length,HOME=S.findIndex(s=>s.id==='you');
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,smooth=t=>t*t*(3-2*t);
+const stage=$('stage'),info=$('info'),act=$('act'),pop=$('pop');
+let W=0,H=0,p=HOME,near=-1,go=null,drag=null,mx=0,my=0,tx=0,ty=0,dirty=true,flip=null,fly=0,story=-1;
+let stamps=new Set(store.get('stamps',[]).filter(i=>S.some(s=>s.id===i)));
+
+// ── сцены: небо, год, передний план
+const sc=S.map(()=>null);S.forEach(s=>s.c=PAL[s.id][2]);
+function make(k){
+ if(sc[k])return sc[k];const s=S[k];
+ const dk=s.id==='you',[pa,nk,ac]=PAL[s.id],e=el(`<div class="sc" style="z-index:${k};--pa:${pa};--nk:${nk};--ac:${ac};background:${dk?nk:pa};color:${dk?pa:ac}"><div class="yr"></div><img alt="" draggable="false"><div class="base"></div><div class="sh"></div><div class="pts"></div></div>`);
+ const [yr,fg,base,,pts]=e.children,o=sc[k]={e,yr,fg,base,pts,s};
+ fg.src=`img/${s.id}.webp`;
+ fg.onload=()=>dirty=true;setYear(o,s.y);
+ s.pts.forEach(([x,y,t],i)=>{const b=el(`<button class="pt off" aria-expanded="false" aria-label="Что это?"></button>`);b.onclick=ev=>{ev.stopPropagation();openPop(o,i,b)};pts.append(b)});
+ $('scenes').append(e);place(o);return o}
+function setYear(o,y,y2){const a=digits(y,1);if(y2==null){o.yr.innerHTML=a;return}
+ o.yr.innerHTML=a;const s=o.yr.firstChild,v=s.viewBox.baseVal,b=box(String(y2)),t=s.firstChild,n=t.cloneNode();n.textContent=y2;n.setAttribute('x',b.x+(v.width-b.w)/2);n.setAttribute('y',+t.getAttribute('y')-v.height*1.06);s.append(n);return s}
+function place(o){
+ const s=o.s,port=W/H<.95,c=port?s.P:s.L,h=port?H*(H<700?.78:.82):0,k=port?Math.max(h/s.ih,W/s.iw):Math.max(W/s.iw,H/s.ih),iw=s.iw*k,ih=s.ih*k;
+ const x=port?clamp(W/2-c.fx*iw,W-iw,0):(W-iw)/2,y=port?0:(H-ih)*c.oy;
+ o.g={x,y,iw,ih,port};
+ o.fg.style.width=iw+'px';o.fg.style.height=ih+'px';o.base.style.top=(port?ih-8:H)+'px'
+ const b=box(String(s.y)),rt=b.w/b.h,top=port?86:H*.105,hp=clamp(W*.066,46,100),tw=(()=>{const q=document.createElement('canvas').getContext('2d');q.font=(s.id==='you'?clamp(W*.05,40,76):hp)+'px Lebowski';return q.measureText(s.id==='you'?'Ну, это смотря где':s.n).width+W*.05})(),cl=x+c.cx*iw-Math.min(W*.94,c.mw*iw)/2,lim=H-98-(hp*(s.id==='you'?1.6:1)+160)-H*.02,it=H-250-51*(/hijri|hebrew/.test(s.id)?2:s.id==='you'?1.6:1)-(s.id==='taiwan'?27:0),bot=port?Math.min(y+c.yb*ih,it-16):cl<tw?Math.min(y+c.yb*ih,lim):y+c.yb*ih,ah=Math.max(60,bot-top),mw=port?W*(.92-(c.l||0)):Math.min(W*.94,c.mw*iw);
+ let w=Math.min(mw,ah*rt*(port?1.25:1.6)),hh=Math.min(ah,w/rt*1.5);if(s.y<10)w=Math.min(w,hh*rt*1.35);
+ const cx=port?W/2*(1+(c.l||0)):clamp(x+c.cx*iw,w/2+W*.02,W-w/2-W*.02);
+ o.yb={x:cx-w/2,y:bot-hh,w,h:hh};o.yr.style.width=w+'px';o.yr.style.height=hh+'px';
+ [...o.pts.children].forEach((q,i)=>{const X=x+s.pts[i][0]*iw,Y=y+s.pts[i][1]*ih;q.style.left=X+'px';q.style.top=Y+'px';q.hide=X<30||X>W-30||Y<70||Y>(port?it-34:H*.74)||(!port&&X<W*.5&&Y>H*.62)})}
+function draw(){
+ const f=Math.floor(p),t=p-f,vw=W/100;
+ S.forEach((s,k)=>{const d=k-p,o=sc[k];if(Math.abs(d)>=1){if(o)o.e.style.visibility='hidden';return}
+  const q=make(k),a=Math.abs(d),g=q.g,z=fly;q.e.style.visibility='visible';q.e.style.opacity=k===f?1:smooth(clamp(t*1.25-.1));
+  const bs=1.05+.05*a+z*.22,fs=1.03+.4*a+z*1.15,ox=W/2,oy=H*.62;
+  const T=(sx,sy,s)=>`translate3d(${(ox+(g.x-ox)*s+sx).toFixed(2)}px,${(oy+(g.y-oy)*s+sy).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
+  const lift=g.y>=0?0:0;
+  q.fg.style.transform=`translate3d(${(ox+(g.x-ox)*fs+d*17*vw-mx*13).toFixed(2)}px,${((g.port?g.ih:H)+(g.y-(g.port?g.ih:H))*fs-my*5+z*H*.1+6).toFixed(2)}px,0) scale(${fs.toFixed(4)})`;
+  const yb=q.yb,ys=1+z*.35;q.yr.style.transform=`translate3d(${(yb.x-yb.w*(ys-1)/2+d*62*vw-mx*3).toFixed(2)}px,${(yb.y-yb.h*(ys-1)-z*H*.05).toFixed(2)}px,0) scale(${ys})`;
+  q.yr.style.opacity=clamp(1.5-z*1.9);
+  q.pts.style.transform=`translate3d(${(-mx*13).toFixed(2)}px,${(-my*5).toFixed(2)}px,0)`;
+  const vis=a<.02&&z<.06;[...q.pts.children].forEach(b=>b.classList.toggle('off',!vis||b.hide));if(!vis)closePop()});
+ $('dark').style.opacity=smooth(clamp((fly-.35)/.6));$('ui').style.opacity=$('tape').style.opacity=clamp(1-fly*5);$('ui').style.visibility=$('tape').style.visibility=fly>.2?'hidden':'visible';
+ const k=clamp(Math.round(p),0,N-1);if(k!==near)settle(k)}
+
+// ── подписи станции
+function settle(k){const first=near<0;near=k;const s=S[k];{const R=document.documentElement.style,q=PAL[s.id];R.setProperty('--paper',q[0]);R.setProperty('--ink',q[1]);R.setProperty('--acc',q[2]);R.setProperty('--accd',q[3])};$('co').textContent=LOC[s.id][1];$('lc').textContent=LOC[s.id][0];$('lc').style.fontFamily=LOC[s.id][2];$('hm').classList.toggle('dk',s.id==='you');document.body.classList.toggle('rock',/iran|nepal|thailand/.test(s.id));if(scrollY<H*.4)$('top').dataset.t=s.id==='you'?'ink':'paper';$('stn').textContent=`${String(k+1).padStart(2,'0')} / 10`;
+ [...$('tape').children].forEach((b,i)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-current',i===k)});
+ const b=$('tape').children[k];$('tape').scrollTo({left:b.offsetLeft-W/2+b.offsetWidth/2,behavior:first||calm?'auto':'smooth'});
+ const set=()=>{info.classList.toggle('long',s.id==='you');info.querySelector('h1').innerHTML=s.n.replace('! ','!<br>')+(s.id==='you'?'<span class="sr">, 2027</span>':`<span class="sr">, ${s.y} год</span>`);info.querySelector('p').innerHTML=nb(dot(s.say));$('cta').textContent=s.cta;left();stage.style.setProperty('--it',(info.getBoundingClientRect().top-stage.getBoundingClientRect().top)/H*100+'%');info.classList.remove('x');act.classList.remove('x')};
+ clearTimeout(settle.t);if(first)set();else{info.classList.add('x');act.classList.add('x');settle.t=setTimeout(set,200);mood(s.id)}
+ for(const j of[k-1,k+1])if(S[j])setTimeout(()=>make(j),first?900:60);
+ clearTimeout(settle.b);settle.b=setTimeout(()=>build(k),first?0:420)}
+function left(){const s=S[Math.max(0,near)],m=leftMs(s);$('left').textContent=m<=0?`${s.y}-й уже наступил`:`${s.until} ${leftText(s)}`}
+setInterval(left,1000);
+
+function openPop(o,i,b){const was=b.getAttribute('aria-expanded')==='true';closePop();if(was)return;b.setAttribute('aria-expanded',true);pop.textContent=dot(o.s.pts[i][2]);
+ const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=clamp(r.x+24-w/2,18,W-w-18)+'px';pop.style.top=(r.y-h-10>64?r.y-h-10:r.y+58)+'px';pop.classList.add('on');blip(740)}
+function closePop(){if(!pop.classList.contains('on'))return;pop.classList.remove('on');document.querySelectorAll('.pt[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded',false))}
+
+// ── движение
+function run(a,b,d,end){go={a,b,d:calm?1:d,s:performance.now(),end}}
+function to(k,end){k=clamp(k,0,N-1);const n=Math.abs(k-p);if(n<.001){end?.();return}
+ if(n>1.6&&!calm){const from=p;make(k);run(from,from+Math.sign(k-p)*.5,240,()=>{p=k-Math.sign(k-from)*.5;run(p,k,620,()=>{mark();end?.()})});$('veil').classList.add('on');setTimeout(()=>$('veil').classList.remove('on'),260)}
+ else run(p,k,560+260*n,()=>{mark();end?.()})}
+function mark(){try{history.replaceState(null,'','#'+S[Math.round(p)].id)}catch{}}
+function tick(now){
+ if(go){const g=go,q=clamp((now-g.s)/g.d);p=g.a+(g.b-g.a)*(g.out?1-Math.pow(1-q,3):ease(q));if(q>=1){go=null;p=g.b;g.end?.()}dirty=true}
+ if(!calm&&(Math.abs(tx-mx)+Math.abs(ty-my)>.002)){mx+=(tx-mx)*.07;my+=(ty-my)*.07;dirty=true}
+ if(dirty&&scrollY<H*1.05){dirty=false;draw()}
+ requestAnimationFrame(tick)}
+
+$('cta').onclick=()=>chap(0);
+
+// ── история
+let mod=null;
+function build(k){
+ if(story===k)return;story=k;const s=S[k],r=$('story');r.replaceChildren();const w=el('<div class="tale"></div>');r.append(w);mod=mountStory(w,s,{tone:()=>{}});
+ const n=(k+1)%N,x=S[n],q=PAL[x.id],dk=x.id==='you',f=el(`<section id="fin" class="s" data-t="ink"><div class="fst"><div class="slot"></div><div><h2></h2><p></p><button class="btn"></button></div></div><button id="nx" style="--paper:${q[0]};--ink:${q[1]};--acc:${q[2]};background:${dk?q[1]:q[0]};color:${dk?q[0]:q[2]}"><span class="nt">${nb(x.tease)}</span><span class="ny">${digits(x.y,1)}</span><img src="img/${x.id}.webp" alt=""><span class="btn">Поехали</span></button></section>`);
+ f.querySelector('#nx').onclick=()=>ride(n);
+ const paint=()=>{const ok=stamps.has(s.id),m=stamps.size,sl=f.querySelector('.slot');f.querySelector('.fst h2').textContent=ok?m===N?'Все десять!':'Есть штамп':'Отметься';f.querySelector('.fst p').textContent=ok?m===N?'Паспорт полный. Забирай открытку':`Уже ${m} из ${N}. Собери все и хвастайся`:'За каждую станцию полагается штамп в паспорт';f.querySelector('.fst .btn').classList.toggle('go',ok);f.querySelector('.fst .btn').textContent=ok?'Открыть паспорт':'Поставить штамп';if(ok&&!sl.firstChild)sl.append(stamp(s))};
+ f.querySelector('.fst .btn').onclick=()=>{if(stamps.has(s.id)){passport();return}stamps.add(s.id);store.set('stamps',[...stamps]);count();paint();f.querySelector('.slot').classList.add('hit');f.classList.add('shk');setTimeout(()=>thud(1.2),190);try{navigator.vibrate?.(40)}catch{}};
+ paint();r.append(f);fitNx();
+ $('snav').replaceChildren(...mod.names.map((c,i)=>{const b=el(`<button><span>${c}</span></button>`);b.setAttribute('aria-label',c);b.onclick=()=>chap(i);return b}));mod.frame()}
+// финал повторяет кадр следующей заставки: год стоит за тем же горизонтом
+function fitNx(){const n=document.getElementById('nx');if(!n||story<0)return;const s=S[(story+1)%N],port=W/H<.95,c=port?s.P:s.L,hn=n.clientHeight,st=n.querySelector('.nt').offsetHeight+(port?26:30),nh=hn*(port?.4:.42),k=port?Math.max(H*.78/s.ih,W/s.iw):W/s.iw,iw=s.iw*k,ih=s.ih*k;
+ const b=box(String(s.y)),rt=b.w/b.h,mw=port?W*.9:Math.min(W*.94,c.mw*iw);let w=Math.min(mw,nh*rt*(port?1.25:1.6)),hh=Math.min(nh,w/rt*1.5);if(s.y<10)w=Math.min(w,hh*rt*1.35);
+ const x=port?clamp(W/2-c.fx*iw,W-iw,0):(W-iw)/2,bot=st+hh,y=bot-c.yb*ih,cx=port?W/2*(1+(c.l||0)*.5):clamp(x+c.cx*iw,w/2+W*.02,W-w/2-W*.02),i=n.querySelector('img'),q=n.querySelector('.ny').style;
+ q.cssText=`left:${cx-w/2}px;top:${bot-hh}px;width:${w}px;height:${hh}px`;i.style.cssText=`left:${x}px;top:${y}px;width:${iw}px;height:${ih}px`;n.style.setProperty('--nb',y+ih-2+'px')}
+function chap(i){build(Math.round(p));mod.secs[i].scrollIntoView({behavior:calm?'auto':'smooth'})}
+function ride(k){const v=$('veil');v.classList.add('on');setTimeout(()=>{scrollTo(0,0);fly=0;p=k===0?0:k-.45;near=-1;make(k);place(sc[k]);draw();story=-1;settle(k);build(k);run(p,k,900,mark);v.classList.remove('on');stage.focus?.()},320)}
+function onScroll(){
+ fly=calm?0:clamp(scrollY/(H*.9));dirty=true;const ch=mod?mod.secs:[],inS=scrollY>H*.8&&ch.length;let cur=0;const f=$('fin'),end=f&&f.getBoundingClientRect().top<H*.6;
+ $('snav').classList.toggle('on',!!inS&&!end);
+ ch.forEach((e,i)=>{const r=e.getBoundingClientRect(),q=clamp((H*.6-r.top)/r.height);if(r.top<H*.5)cur=i;$('snav').children[i]?.style.setProperty('--f',q.toFixed(3))});
+ [...$('snav').children].forEach((b,i)=>b.classList.toggle('on',i===cur));mod?.frame();
+ const at=y=>{const e=document.elementsFromPoint(W/2,y).find(z=>z.matches?.('.s,#nx'));return e?e.id==='nx'?(e.style.background.includes('17, 16')?'ink':'paper'):e.dataset.t:'ink'},T=$('top'),tn=inS?at(60):S[Math.max(0,near)].id==='you'?'ink':'paper';T.classList.toggle('bar',!!inS);T.dataset.t=scrollY>H*.45&&!inS?'ink':tn;if(inS)$('snav').dataset.t=at(H-50);
+ $('brand').textContent=inS?`↑ ${S[near].id==='you'?'2027':S[near].t}`:'Палата времени'}
+addEventListener('scroll',onScroll,{passive:true});
+$('brand').onclick=()=>scrollTo({top:0,behavior:calm?'auto':'smooth'});
+
+// ── управление лентой
+$('tape').append(...S.map((s,k)=>{const b=el(`<button><b>${s.y}</b>${s.t}</button>`);b.onclick=()=>to(k);return b}));
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT/.test(e.target.tagName))return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||scrollY>H*.3)return;e.preventDefault();to((go?near:Math.round(p))+d)});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tx=e.clientX/W*2-1;ty=e.clientY/H*2-1}
+ if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on){if(Math.abs(dx)<8||Math.abs(dy)>Math.abs(dx))return;drag.on=1;go=null;stage.classList.add('drag');try{stage.setPointerCapture(e.pointerId)}catch{}}
+ drag.v=.6*drag.v+.4*(e.clientX-drag.l);drag.l=e.clientX;p=clamp(drag.p-dx/(W*.8),0,N-1);dirty=true;hint(0)});
+stage.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,#tape')||scrollY>H*.3)return;closePop();drag={x:e.clientX,y:e.clientY,l:e.clientX,p,v:0,id:e.pointerId}});
+const drop=()=>{if(!drag)return;const g=drag;drag=null;stage.classList.remove('drag');if(!g.on)return;const b=Math.round(g.p),k=clamp(Math.abs(g.v)>2?(g.v<0?Math.floor(p)+1:Math.ceil(p)-1):Math.abs(p-b)>.28?b+Math.sign(p-b):b,0,N-1);run(p,k,520,mark);go.out=1};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+let wl=0,wa=0;stage.addEventListener('wheel',e=>{const dx=e.shiftKey?e.deltaY||e.deltaX:e.deltaX;if(Math.abs(dx)<=Math.abs(e.shiftKey?0:e.deltaY))return;e.preventDefault();const n=performance.now();if(n-wl>200)wa=0;wl=n;if(go)return;wa+=dx;if(Math.abs(wa)>40){hint(0);to(Math.round(p)+Math.sign(wa));wa=-1e9}},{passive:false});
+function hint(on){$('hint').classList.toggle('on',!!on);if(!on)clearTimeout(hint.t)}
+
+// ── окна
+document.querySelectorAll('dialog .x').forEach(b=>b.onclick=()=>b.parentNode.close());
+$('lst').append(...S.map((s,k)=>{const l=el(`<li><button><b>${s.y}</b><span>${s.id==='you'?'Ты тут':s.n}</span><small></small></button></li>`);l.firstChild.onclick=()=>{$('dAll').close();if(scrollY>10)ride(k);else to(k)};return l}));
+$('bAll').onclick=()=>{[...$('lst').children].forEach((l,k)=>l.querySelector('small').textContent=stamps.has(S[k].id)?'Штамп есть':'');$('dAll').showModal();$('dAll').scrollTop=0};
+$('bPas').onclick=()=>passport();
+$('bSnd').onclick=()=>{audio(!sound);$('bSnd').setAttribute('aria-pressed',sound);$('bSnd').firstChild.textContent='Звук';if(sound)mood(S[near].id)};
+function count(){$('cnt').hidden=!stamps.size;$('cnt').textContent=stamps.size;$('bPas').setAttribute('aria-label',`Паспорт, штампов: ${stamps.size}`)}
+let sid=0;
+function stamp(s){const b=box(String(s.y)),w=Math.min(150,62*b.w/b.h*1.2),i='sp'+sid++,sx=w/b.w,sy=62/b.h;
+ return el(`<svg class="stamp" viewBox="0 0 240 240" style="--k:${s.c}" role="img" aria-label="Штамп: ${s.t}"><defs><path id="${i}" d="M120 120m-89 0a89 89 0 1 1 178 0a89 89 0 1 1 -178 0"/><path id="${i}b" d="M120 120m-102 0a102 102 0 0 0 204 0"/></defs><g fill="none" stroke="currentColor"><circle cx="120" cy="120" r="115" stroke-width="5"/><circle cx="120" cy="120" r="78" stroke-width="2.5"/></g><text class="l"><textPath href="#${i}" startOffset="25%" text-anchor="middle">${(s.id==='you'?'Я тут':s.t).toUpperCase()}</textPath></text><text class="l"><textPath href="#${i}b" startOffset="50%" text-anchor="middle">ПРИЁМНИК ВРЕМЕНИ</textPath></text><g transform="translate(${120-w/2} 89) scale(${sx} ${sy})"><text x="${b.x}" y="${b.y}" font-size="200">${s.y}</text></g></svg>`)}
+
+// ── паспорт и открытка
+let pick=null,cardT=0;
+function passport(){const m=stamps.size;$('pT').textContent=m===N?'Паспорт полный':m?`${m} из ${N}`:'Паспорт пока пустой';
+ $('sts').replaceChildren(...S.map((s,k)=>{const ok=stamps.has(s.id),b=el(`<button class="${ok?'ok':''}" aria-label="${s.t}${ok?', штамп есть':', штампа нет'}">${ok?'':s.y}</button>`);if(ok)b.append(stamp(s));b.onclick=()=>{$('dPas').close();ride(k)};return b}));
+ pick=pick??Math.max(0,near);$('pick').replaceChildren(...S.map((s,k)=>{const b=el(`<button aria-pressed="${k===pick}" class="${k===pick?'on':''}" aria-label="${s.t}, ${s.y}">${s.y}</button>`);b.onclick=()=>{pick=k;[...$('pick').children].forEach((x,j)=>{x.classList.toggle('on',j===k);x.setAttribute('aria-pressed',j===k)});card()};return b}));
+ if(!$('dPas').open){$('dPas').showModal();$('dPas').scrollTop=0}card()}
+const load=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});
+async function card(){const my=++cardT,s=S[pick],[pa,nk,ac]=PAL[s.id],dk=s.id==='you';
+ let fg;try{fg=await load(`img/${s.id}.webp`)}catch{return}if(my!==cardT)return;
+ const w=1080,h=1920,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=dk?nk:pa;x.fillRect(0,0,w,h);
+ const ph=1340,k=Math.max(ph/s.ih,w/s.iw),iw=s.iw*k,ih=s.ih*k,ox=clamp(w/2-s.P.fx*iw,w-iw,0);
+ const b=box(String(s.y)),rt=b.w/b.h,bot=s.P.yb*ih,ah=bot-130;let yw=Math.min(w*.9,ah*rt*1.25),yh=Math.min(ah,yw/rt*1.5);if(s.y<10)yw=Math.min(yw,yh*rt*1.35);
+ x.save();x.translate(w/2-yw/2,bot-yh);x.scale(yw/b.w,yh/b.h);x.fillStyle=dk?pa:ac;x.font='200px Year';x.fillText(s.y,b.x,b.y);x.restore();
+ x.drawImage(fg,ox,0,iw,ih);x.fillStyle=nk;x.fillRect(0,ih-6,w,h);const g=x.createLinearGradient(0,820,0,1180);g.addColorStop(0,nk+'00');g.addColorStop(1,nk);x.fillStyle=g;x.fillRect(0,820,w,h);
+ x.fillStyle=dk?pa:nk;x.font='26px Mono';x.fillText(LOC[s.id][1],60,74);x.textAlign='right';x.font=`34px ${LOC[s.id][2]}`;x.fillText(LOC[s.id][0],w-60,76);x.textAlign='left';
+ x.fillStyle=pa;x.font='188px Lebowski';x.letterSpacing='-4px';['С НОВЫМ',`${s.y}-М ГОДОМ!`].forEach((t,i)=>{const q=Math.min(1,960/x.measureText(t).width);x.save();x.translate(58,1300+i*176);x.scale(q,1);x.fillText(t,0,0);x.restore()});
+ x.letterSpacing='0px';x.font='600 42px Text';x.fillText(s.id==='you'?'Ну, это смотря где':s.n+(s.no?', тут он уже идёт':''),62,1552);
+ const got=S.filter(q=>stamps.has(q.id)),r=got.length>5?84:96;got.forEach((q,i)=>{const cx=60+r/2+i*(r+13);x.save();x.translate(cx,1690);x.rotate((i%3-1)*.16);x.strokeStyle=x.fillStyle=pa;x.lineWidth=4;x.beginPath();x.arc(0,0,r/2-3,0,7);x.stroke();const bb=box(String(q.y)),hh=r*.36,ww=Math.min(r*.68,hh*bb.w/bb.h);x.scale(ww/bb.w,hh/bb.h);x.font='200px Year';x.fillText(q.y,-bb.w/2+bb.x,bb.y-bb.h/2);x.restore()});
+ x.fillStyle=pa;x.font='26px Mono';x.fillText('Палата времени',62,1840);if(got.length){x.textAlign='right';x.fillText(`${got.length} из ${N}`,w-62,1840);x.textAlign='left'}
+ try{$('cImg').src=c.toDataURL('image/jpeg',.92)}catch{return}card.c=c;$('cImg').alt=`Открытка: с Новым ${s.y}-м годом`}
+$('cP').textContent='Выбери год. На телефоне зажми картинку и сохрани, на компьютере правая кнопка';
+const blob=()=>new Promise(r=>card.c.toBlob(r,'image/jpeg',.92)),fn=()=>`s-novym-${S[pick].y}.jpg`;
+(async()=>{let dl=null;const btn=$('cSave');try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch{}
+ const alone=(()=>{try{return self===top}catch{return false}})();if(!dl&&!alone)return;btn.hidden=false;
+ btn.onclick=async()=>{if(!card.c)return;const b=await blob();try{if(dl){await dl.save({filename:fn(),data:b});return}
+  const f=new File([b],fn(),{type:'image/jpeg'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn();a.click()}catch{btn.textContent='Не вышло. Зажми картинку'}}})();
+$('cr').innerHTML=`<b>Откуда картинки.</b> Всё с Wikimedia Commons. Кадрировано, вырезано и переведено в гравюру.<ul>${CREDITS.map(c=>`<li>${c[0]}: ${c[1]}, ${c[2]}</li>`).join('')}</ul>Годы посчитаны на 1 января 2027-го. Даты лунных календарей примерные: в жизни их уточняют по небу. <br><b>averination</b> и <b>ly_valery</b>`;
+
+// ── старт
+function size(){W=stage.clientWidth;H=stage.clientHeight;sc.forEach(o=>o&&place(o));mod?.resize();fitNx();dirty=true}
+const fromHash=()=>S.findIndex(s=>'#'+s.id===location.hash);
+addEventListener('hashchange',()=>{const k=fromHash();if(k>=0&&k!==Math.round(p))scrollY>10?ride(k):to(k)});
+let lw=0;addEventListener('resize',()=>{size();onScroll();lw=innerWidth});
+try{history.scrollRestoration='manual'}catch{}
+const h0=fromHash();if(h0>=0)p=h0;
+count();size();
+Promise.all([document.fonts.load('200px Year','2027'),document.fonts.load('40px Lebowski','Год'),document.fonts.load('26px Mono','Год'),document.fonts.load('40px Loc','२'),document.fonts.load('40px Yuji','令'),0,document.fonts.load('500 17px Text','Год')]).catch(()=>{}).then(()=>{
+ sc.forEach((o,k)=>o&&setYear(o,S[k].y));make(Math.round(p));size();draw();requestAnimationFrame(tick);
+ if(Math.round(p)===HOME&&!calm){hint.t=setTimeout(()=>{if(near===HOME&&scrollY<5&&!go&&!drag){hint(1);const a=p;go={a,b:a+.14,d:500,s:performance.now(),end(){run(a+.14,a,500)}};setTimeout(()=>hint(0),3200)}},3400)}});
+}
