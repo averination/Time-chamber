@@ -48,8 +48,8 @@ const W_={
    if(old&&!calm){const o={duration:560,easing:'cubic-bezier(.5,0,.1,1)',fill:'both'};old.animate([{transform:'none'},{transform:`translateY(${-104*dir}%)`}],o).onfinish=()=>old.remove();nw.animate([{transform:`translateY(${104*dir}%)`},{transform:'none'}],o)}else old?.remove();
    p.textContent=s[n][1];bt.textContent=n===s.length-1?'Ещё раз':b};
   show(0);bt.onclick=()=>{const back=i===s.length-1;i=back?0:i+1;show(i,back||+s[i][0]<+s[i-1][0]?-1:1);thud(.4)};return e},
- axis({e},st){const m=Math.max(2027,st.y);
-  return el(`<div class="bars"><div class="c"><span><i style="font-style:normal">${e}</i><em style="font-style:normal">${st.y}</em></span><b style="--v:${st.y/m}"></b></div><div><span><i style="font-style:normal">Рождество, как его посчитал Дионисий</i><em style="font-style:normal">2027</em></span><b style="--v:${2027/m}"></b></div></div>`)},
+ axis({e,b},st){const m=Math.max(2027,st.y);
+  return el(`<div class="bars"><div class="c"><span><i style="font-style:normal">${e}</i><em style="font-style:normal">${st.y}</em></span><b style="--v:${st.y/m}"></b></div><div><span><i style="font-style:normal">${b||'Рождество, как его посчитал Дионисий'}</i><em style="font-style:normal">2027</em></span><b style="--v:${2027/m}"></b></div></div>`)},
  era(){
   const e=el(`<div><div class="bigy" style="height:clamp(130px,26vh,250px)"></div>${range(1868,2027,2027,'Год по-нашему')}<p class="cap"></p></div>`),i=e.querySelector('input'),y=e.firstChild,p=e.lastChild;let o='';
   i.oninput=()=>{const r=eraOf(+i.value),t=r[r.length-1];y.innerHTML=digits(t[1]);p.textContent=`${i.value}: ${r.map(x=>x[0]+' '+x[1]).join(', потом ')}`;if(o&&o!==t[0])thud(.5);o=t[0]};i.oninput();return e},
@@ -92,6 +92,7 @@ const W_={
    if(o.eras){const j=ERA.findLastIndex(x=>x.a<=y),x=ERA[j],p=ERA[j-1],sp=x.a===y&&p,D={1912:['30 июля',0],1926:['25 декабря',0],1989:['8 января',1],2019:['1 мая',1]}[y],m=sp&&!D[1]?p:x,n=y-m.a+1;
     u.innerHTML=`<div class="era"><div><div class="bigy">${digits(n)}</div><h3>Эпоха ${m.n}</h3><p class="say">${nb(sp?`${y}-й поделили две эпохи: сначала шёл ${y-p.a+1}-й год ${p.n}, а с ${D[0]} начался 1-й год ${x.n}`:`В Японии твой год рождения записали бы как ${n}-й год ${m.n}. На троне был император ${m.e}`)}</p></div><figure><img src="img/${m.im}.webp" alt=""><figcaption>${nb(m.f)}</figcaption></figure></div>`;
     u.firstChild.animate?.([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:calm?1:480,easing:'cubic-bezier(.2,1,.3,1)'});return}
+   if(o.doc){const k=y-1911,b=1912-y;u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(k>0?k:b)}</div><p class="say">${nb(k<1?`Республики ещё не было: до её первого года ${b===1?'оставался':'оставалось'} ${b} ${pl(b,'год','года','лет')}`:y<1945?`По этому счёту ты ${k}-го года. Но островом тогда владела Япония, и в документах писали японские годы`:`В тайваньских документах у тебя стоял бы ${k}-й год рождения`)}</p>`;return}
    const r=CAL[st.id](y),n=2027-y,q=Math.floor(n*12.3683),l=`${Math.floor(q/12)} ${pl(Math.floor(q/12),'год','года','лет')} и ${q%12} ${pl(q%12,'месяц','месяца','месяцев')}`;
    u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(r.y[r.y.length-1])}</div><p class="say">${r.y.length>1?`А в начале года ещё ${r.y[0]}-й: ${r.w}`:r.w[0].toUpperCase()+r.w.slice(1)}${o.age&&n>0?`. В 2027-м тебе ${n}, а по луне ${l}`:''}</p>`};
   i.value=bornYear;i.oninput=()=>{i.value=i.value.replace(/\D/g,'');show();dispatchEvent(new Event('scroll'));if(i.value.length===4){blip(660);if(o.eras&&innerWidth<=820&&u.querySelector('.era')){i.blur();u.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})}}};show();return e}
