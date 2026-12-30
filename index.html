@@ -105,7 +105,7 @@ figcaption{display:flex;gap:16px;margin-top:9px;justify-content:space-between}fi
 .num.rw svg{position:static;width:calc((100% - (var(--sl) - 1)*1.2vw)/var(--sl));flex:0 0 auto;height:100%}.num.rw{display:flex;gap:1.2vw;justify-content:flex-start}.num.rw.one svg{width:22vw}
 
 /* счёт на весь экран */
-.pin{position:sticky;top:0;height:100vh;height:100svh;padding-bottom:0;transition:background-color .12s}
+.pin{position:sticky;top:0;height:100vh;height:100svh;padding-bottom:0;box-shadow:0 25vh 0 var(--bg);transition:background-color .12s,box-shadow .12s}
 .num{position:absolute;left:var(--pad);right:var(--pad);top:max(15vh,124px);height:min(58vh,calc(100vh - 318px));overflow:hidden}
 .num svg{position:absolute;left:0;top:0;height:100%;width:min(100%,calc(58vh*var(--r)*1.75))}
 .lbl{position:absolute;left:var(--pad);bottom:86px;max-width:20em;font-size:clamp(21px,2.1vw,34px);line-height:1.22;font-weight:600;letter-spacing:-.02em}
