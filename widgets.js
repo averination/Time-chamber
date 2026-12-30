@@ -38,8 +38,8 @@ const W_={
   const e=el(`<div><div class="months" style="--n:${Math.ceil(m.length/2)}">${m.map(([n,k,f])=>`<button class="mon ${f===1?'hi':f===2?'gh':''}" aria-label="${n}: ${k}">${Array.from({length:k},()=>`<i style="--d:${d++}"></i>`).join('')}</button>`).join('')}</div><p class="cap">${base}</p></div>`);
   const b=e.firstChild,c=e.lastChild,all=[...b.children];
   const say=i=>c.textContent=i<0?base:`${m[i][0]}: ${m[i][1]} ${pl(m[i][1],'день','дня','дней')}`;
-  all.forEach((x,i)=>{x.onmouseenter=()=>say(i);x.onclick=()=>{const s=x.classList.contains('s');all.forEach(z=>z.classList.remove('s'));b.classList.toggle('sel',!s);if(!s)x.classList.add('s');say(s?-1:i);blip(300+i*40)}});
-  b.onmouseleave=()=>{const i=all.findIndex(z=>z.classList.contains('s'));say(i)};return e},
+  all.forEach((x,i)=>{x.onmouseenter=()=>say(i);x.onclick=()=>{const s=x.classList.contains('cur');all.forEach(z=>z.classList.remove('cur'));b.classList.toggle('sel',!s);if(!s)x.classList.add('cur');say(s?-1:i);blip(300+i*40)}});
+  b.onmouseleave=()=>{const i=all.findIndex(z=>z.classList.contains('cur'));say(i)};return e},
  cells({n,a,b,l,r}){const inv=a===0;
   return el(`<div><div class="cells" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i>=a&&i<b?'hi':''}" style="--d:${i}"></i>`).join('')}</div><div class="leg"><span class="${inv?'c':''}">${l}</span><span class="${inv?'':'c'}">${r}</span></div></div>`)},
  steps({s,b}){let i=0;
@@ -85,7 +85,7 @@ const W_={
  left(_,st){const e=el('<p class="leftbig" aria-label="Обратный отсчёт"></p>'),t=()=>e.textContent=leftText(st);t();const id=setInterval(()=>e.isConnected?t():clearInterval(id),1000);return e},
  born(o={},st){const id='by-'+st.id;
   const e=el(`<div class="born${o.eras?' be':''}"><label for="${id}">Мой год рождения<input id="${id}" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="off"></label><output for="${id}"></output></div>`),i=e.querySelector('input'),u=e.querySelector('output');
-  const show=()=>{res();if(i.value==='1910')u.insertAdjacentHTML('afterbegin',`<div class="hi"><b>Наоми, это вы?</b><p>${nb('Здравствуйте и с Новым годом! Наоми Уайтхед из США родилась в 1910-м. Ей 116, и с декабря 2026-го она старейший человек на Земле')}</p></div>`)};
+  const show=()=>{res();if(i.value==='1910')u.insertAdjacentHTML('afterbegin',`<div class="naomi"><b>Наоми, это вы?</b><p>${nb('Здравствуйте и с Новым годом! Наоми Уайтхед из США родилась в 1910-м. Ей 116, и с декабря 2026-го она старейший человек на Земле')}</p></div>`)};
   const res=()=>{const y=+i.value;if(!/^\d{4}$/.test(i.value)){u.innerHTML=o.eras?`<p class="say">Впиши год, и мы скажем, какая тогда шла эпоха</p><div class="er5">${ERA.map(x=>`<span><img src="img/${x.im}.webp" alt="">${x.n}</span>`).join('')}</div>`:'<p class="say">Впиши четыре цифры, остальное посчитаем</p>';return}
    if(y<1910||y>2027){u.innerHTML=`<p class="say">${y>2027?'Ого, гость из будущего. Нам бы что-нибудь до 2027-го':'Старейшему человеку на Земле 116. Ты точно не ошибся годом?'}</p>`;return}
    bornYear=i.value;store.set('born',bornYear);
