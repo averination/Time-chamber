@@ -27,6 +27,7 @@ const CAL={
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('pv-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pv-'+k,JSON.stringify(v))}catch{}}};
 let bornYear=store.get('born','');
 
+const mon=(t,d,c,x)=>el(`<div><p class="nyh">${t}</p><div class="feb">${['пн','вт','ср','чт','пт','сб','вс'].map(z=>`<i>${z}</i>`).join('')}${d.map((v,k)=>`<b${k?'':` style="grid-column:${c}"`}${v===x?' class="x"':''}>${v}</b>`).join('')}</div></div>`);
 const range=(a,b,v,l)=>`<input type="range" min="${a}" max="${b}" value="${v}" step="1" aria-label="${l}">`;
 const pol=(r,a)=>[(200+r*Math.sin(a)).toFixed(1),(200-r*Math.cos(a)).toFixed(1)];
 const arc=(r,a,b)=>`M${pol(r,a)}A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${pol(r,b)}`;
@@ -74,9 +75,13 @@ const W_={
  gap({m,a,b,x,y,b1}){
   const e=el(`<div><p class="cap" style="margin:0 0 14px">${m}</p><div class="gap">${Array.from({length:b-a+1},(_,i)=>{const d=a+i,c=d>=x&&d<=y;return`<span class="${c?'cut':''}" style="--d:${d-x}">${d}</span>`}).join('')}</div><div class="rowb"><button class="btn">${b1}</button></div></div>`),g=e.querySelector('.gap'),bt=e.querySelector('button');
   bt.onclick=()=>{if(g.className==='gap'){g.classList.add('go');thud(.9);setTimeout(()=>{g.classList.add('end');bt.textContent='Вернуть как было'},calm?0:1300)}else{g.className='gap';bt.textContent=b1}};return e},
- tl({l}){const A=1560,B=1940,f=v=>(v-A)/(B-A);
-  const e=el(`<div><div class="tl">${l.map(x=>`<div>${x[0]}<b><i></i><em></em></b></div>`).join('')}</div>${range(A,B,1600,'Год')}<p class="cap"></p></div>`),i=e.querySelector('input'),c=e.querySelector('.cap'),r=[...e.querySelectorAll('.tl b')];let on=-1;
-  i.oninput=()=>{const v=+i.value;let k=0;r.forEach((b,j)=>{const y=l[j][1];b.style.setProperty('--v',f(Math.min(v,y)));b.lastChild.style.cssText=`left:${f(y)*100}%;right:${(1-f(Math.max(v,y)))*100}%;transform:none`;if(v>=y)k++});const q=l.filter(x=>x[1]<=v).pop();c.textContent=q?`${v} год. Последний сдавшийся: ${q[0]}, ${q[1]}`:`${v} год. Все живут по-старому`;if(on>=0&&k>on)thud(.4);on=k};i.oninput();return e},
+ ny(){ // какой день у соседей, когда в Риме 1 января
+  const L=[['Лондон',1752],['Стокгольм',1753],['Москва',1918],['Афины',1923]],A=1583,B=1924,J=y=>y<1701?22:y<1801?21:y<1901?20:19,D=(c,y)=>y>c[1]?0:c[0]==='Стокгольм'&&y>1700&&y<1713?22:J(y),W=a=>a.length>1?a.slice(0,-1).join(', ')+' и '+a[a.length-1]:a[0];
+  const e=el(`<div><p class="nyh"></p><div class="ny"><div class="on"><span>Рим</span><b>1 января</b></div>${L.map(c=>`<div><span>${c[0]}</span><b></b></div>`).join('')}</div>${range(A,B,1760,'Год')}<p class="cap"></p></div>`),i=e.querySelector('input'),r=[...e.querySelectorAll('.ny>div')].slice(1),c=e.querySelector('.cap'),h=e.querySelector('.nyh');let on=-1;
+  i.oninput=()=>{const v=+i.value,ok=[];L.forEach((x,j)=>{const d=D(x,v);r[j].lastChild.textContent=d?d+' декабря':'1 января';r[j].classList.toggle('on',!d);if(!d)ok.push(x[0])});h.innerHTML=`В Риме наступил <b>${v}</b>-й. Какое число у соседей?`;
+   c.textContent=!ok.length?'Рим празднует один':ok.length===4?'Афины догнали последними. Теперь дата у всех одна':`Вместе с Римом ${ok.length>1?'празднуют':'празднует'} ${W(ok)}`;if(on>=0&&ok.length>on)thud(.4);on=ok.length};i.oninput();return e},
+ feb(){return mon('Февраль 1712-го, Швеция',Array.from({length:30},(_,k)=>k+1),4,30)},
+ okt(){return mon('Октябрь 1582-го, Рим',[1,2,3,4,...Array.from({length:17},(_,k)=>k+15)],1,15)},
  sunset(){
   const e=el(`<div><div class="sky"><u></u><div><span>По-нашему<b></b></span><span class="r">По-еврейски<b></b></span></div></div>${range(720,1800,900,'Время суток')}<p class="cap"></p></div>`),i=e.querySelector('input'),s=e.firstChild,u=e.querySelector('u'),b=e.querySelectorAll('b'),c=e.querySelector('.cap');let nt=null;
   const mix=(a,z,t)=>a.map((v,j)=>Math.round(v+(z[j]-v)*t)),K=[[720,[92,160,220],[190,222,240]],[1000,[96,140,200],[250,200,130]],[1104,[60,60,120],[250,120,70]],[1200,[14,16,42],[40,34,70]],[1800,[10,12,34],[24,26,56]]];
@@ -84,7 +89,7 @@ const W_={
    b[0].textContent=v>=1440?'2 октября':'1 октября';b[1].textContent=n?'1 тишрея 5788':'29 элула 5787';c.textContent=`${Math.floor(v/60)%24}:${String(v%60).padStart(2,'0')}. ${n?v<1440?'Солнце село, Новый год уже идёт':'А вот и наша полночь. Опоздала':'Ещё старый год'}`;if(nt!==null&&n&&!nt)thud(.7);nt=n};i.oninput();return e},
  left(_,st){const e=el('<p class="leftbig" aria-label="Обратный отсчёт"></p>'),t=()=>e.textContent=leftText(st);t();const id=setInterval(()=>e.isConnected?t():clearInterval(id),1000);return e},
  born(o={},st){const id='by-'+st.id;
-  const e=el(`<div class="born${o.eras?' be':''}"><label for="${id}">Мой год рождения<input id="${id}" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="off"></label><output for="${id}"></output></div>`),i=e.querySelector('input'),u=e.querySelector('output');
+  const e=el(`<div class="born${o.eras?' be':''}${o.all?' ba':''}"><label for="${id}">Мой год рождения<input id="${id}" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="off"></label><output for="${id}"></output></div>`),i=e.querySelector('input'),u=e.querySelector('output');
   const show=()=>{res();if(i.value==='1910')u.insertAdjacentHTML('afterbegin',`<div class="naomi"><b>Наоми, это вы?</b><p>${nb('Здравствуйте и с Новым годом! Наоми Уайтхед из США родилась в 1910-м. Ей 116, и с декабря 2026-го она старейший человек на Земле')}</p></div>`)};
   const res=()=>{const y=+i.value;if(!/^\d{4}$/.test(i.value)){u.innerHTML=o.eras?`<p class="say">Впиши год, и мы скажем, какая тогда шла эпоха</p><div class="er5">${ERA.map(x=>`<span><img src="img/${x.im}.webp" alt="">${x.n}</span>`).join('')}</div>`:'<p class="say">Впиши четыре цифры, остальное посчитаем</p>';return}
    if(y<1910||y>2027){u.innerHTML=`<p class="say">${y>2027?'Ого, гость из будущего. Нам бы что-нибудь до 2027-го':'Старейшему человеку на Земле 116. Ты точно не ошибся годом?'}</p>`;return}
