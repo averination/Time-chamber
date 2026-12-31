@@ -112,8 +112,27 @@ function hint(on){$('hint').classList.toggle('on',!!on);if(!on)clearTimeout(hint
 
 // ── окна
 document.querySelectorAll('dialog .x').forEach(b=>b.onclick=()=>b.parentNode.close());
-$('lst').append(...S.map((s,k)=>{const l=el(`<li><button><b>${s.y}</b><span>${s.id==='you'?'Григорианский календарь':s.n}</span><small></small></button></li>`);l.firstChild.onclick=()=>{$('dAll').close();if(scrollY>10)ride(k);else to(k)};return l}));
-$('bAll').onclick=()=>{[...$('lst').children].forEach((l,k)=>l.querySelector('small').textContent=S[k].id==='you'?'Ты тут'+(stamps.has('you')?', штамп есть':''):stamps.has(S[k].id)?'Штамп есть':'');$('dAll').showModal();$('dAll').scrollTop=0};
+// ── залы: карточки на барабане. q это позиция в карточках, кольцо замкнуто
+const drum=(()=>{const D=$('drum'),A=22*Math.PI/180;let q=0,v=null,g=null,raf=0,on=-1,wt=0,moved=0;
+ const C=S.map((s,k)=>{const[pa,nk,ac]=PAL[s.id],dk=s.id==='you',c=el(`<button class="dc" tabindex="-1" aria-label="${s.t}, ${s.y}" style="--pa:${dk?nk:pa};--nk:${nk};--yc:${dk?pa:ac}"><i></i><img alt="" draggable="false"></button>`);
+  c.onclick=()=>{if(moved>6)return;const d=dist(k);Math.abs(d)<.5?enter():go2(Math.round(q+d))};D.append(c);return c});
+ const dist=k=>{let d=(k-q)%N;if(d>N/2)d-=N;if(d<-N/2)d+=N;return d},cur=()=>((Math.round(q)%N)+N)%N;
+ const enter=()=>{const k=cur();$('dAll').close();if(scrollY>10)ride(k);else to(k)};
+ function fit(){const cw=C[0].clientWidth,ch=C[0].clientHeight;S.forEach((s,k)=>{const z=Math.max(ch*1.02/s.ih,cw/s.iw),iw=s.iw*z,ih=s.ih*z,ox=clamp(cw/2-s.P.fx*iw,cw-iw,0),b=box(String(s.y)),rt=b.w/b.h,bot=s.P.yb*ih,top=ch*.05,ah=bot-top;let yw=Math.min(cw*.88,ah*rt*1.25),yh=Math.min(ah,yw/rt*1.5);if(s.y<10)yw=Math.min(yw,yh*rt*1.35);
+  C[k].querySelector('img').style.cssText=`left:${ox}px;top:0;width:${iw}px;height:${ih}px`;C[k].firstChild.innerHTML=digits(s.y,1);C[k].firstChild.style.cssText=`left:${(cw-yw)/2}px;top:${bot-yh}px;width:${yw}px;height:${yh}px`})}
+ function paint(){const R=C[0].offsetWidth*1.1/Math.sin(A);C.forEach((c,k)=>{const d=dist(k),a=d*A,n=Math.abs(d),o=clamp(1-n*1.9);c.style.visibility=n>3.9?'hidden':'';c.style.transform=`translate3d(${(R*Math.sin(a)).toFixed(1)}px,0,${(R*(Math.cos(a)-1)).toFixed(1)}px) rotateY(${(a*57.296).toFixed(2)}deg) scale(${(1+.06*o).toFixed(3)})`;c.style.zIndex=100-Math.round(n*10);c.style.setProperty('--o',o.toFixed(3));c.style.setProperty('--sh',clamp((n-.4)*.22,0,.55).toFixed(3))});
+  const k=cur();if(k!==on){const f=on<0;on=k;const s=S[k];$('dAll').style.setProperty('--db',PAL[s.id][1]);$('dN').textContent=s.id==='you'?'Григорианский календарь':s.n;$('dD').innerHTML=nb(s.d);$('dS').textContent=stamps.has(s.id)?'Штамп есть':k===Math.max(0,near)?'Ты тут':'';C.forEach((c,j)=>{c.setAttribute('aria-current',j===k);c.tabIndex=j===k?0:-1});
+   if(!f&&!calm){$('dN').parentElement.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,1,.3,1)'});blip(360+k*30)}}}
+ function step(){raf=0;if(v==null)return;const d=v-q;if(calm||Math.abs(d)<.0015){q=v;v=null}else q+=d*.13;paint();if(v!=null)raf=requestAnimationFrame(step)}
+ const go2=x=>{v=x;raf||=requestAnimationFrame(step)};
+ D.onpointerdown=e=>{if(e.button)return;moved=0;g={x:e.clientX,q,t:e.timeStamp,s:0,l:e.clientX};v=null};
+ D.onpointermove=e=>{if(!g)return;const w=C[0].offsetWidth*1.1,dx=e.clientX-g.x;moved=Math.max(moved,Math.abs(dx));if(moved>6&&!D.classList.contains('g')){D.classList.add('g');D.setPointerCapture(e.pointerId)}const dt=Math.max(1,e.timeStamp-g.t);g.s=g.s*.6+(e.clientX-g.l)/dt*.4;g.l=e.clientX;g.t=e.timeStamp;q=g.q-dx/w;paint()};
+ const up=()=>{if(!g)return;const w=C[0].offsetWidth*1.1;D.classList.remove('g');const x=q-clamp(g.s*220/w,-2,2);g=null;if(moved>6)go2(Math.round(x));else go2(Math.round(q))};D.onpointerup=D.onpointercancel=up;
+ $('dAll').addEventListener('wheel',e=>{e.preventDefault();const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?30:1);v=clamp((v??q)+clamp(d,-120,120)/260,q-2.5,q+2.5);raf||=requestAnimationFrame(step);clearTimeout(wt);const dir=Math.sign(d);wt=setTimeout(()=>{const x=v??q,r=Math.round(x);go2(r===Math.round(on0)&&Math.abs(x-on0)>.18?r+dir:r);on0=v??q},140)},{passive:false});let on0=0;
+ $('dAll').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();go2(Math.round(v??q)+d)}});
+ $('dGo').onclick=enter;addEventListener('resize',()=>{if($('dAll').open){fit();paint()}});
+ return{open(){$('dAll').showModal();C.forEach((c,k)=>{const m=c.querySelector('img');if(!m.src)m.src=`img/t_${S[k].id}.webp`});on=-1;const k=Math.max(0,near);v=null;q=calm?k:k-1.6;on0=k;fit();paint();go2(k);$('dGo').focus({preventScroll:true})}}})();
+$('bAll').onclick=()=>drum.open();
 $('bPas').onclick=()=>passport();
 $('bSnd').onclick=()=>{audio(!sound);$('bSnd').setAttribute('aria-pressed',sound);$('bSnd').firstChild.textContent='Звук';if(sound)mood(S[near].id)};
 function count(){$('cnt').hidden=!stamps.size;$('cnt').textContent=stamps.size;$('bPas').setAttribute('aria-label',`Паспорт, штампов: ${stamps.size}`)}
@@ -158,7 +177,7 @@ function bar(host,box){const b=el('<div class="sb" aria-hidden="true"><i></i></d
  b.onpointerdown=e=>{const{h,r}=m(),y=t.getBoundingClientRect().top;if(e.clientY<y||e.clientY>y+h)box.scrollTo({top:(e.clientY-h/2)/r,behavior:'instant'});g={y:e.clientY,s:box.scrollTop};b.setPointerCapture(e.pointerId);b.classList.add('on');e.preventDefault()};
  b.onpointermove=e=>{if(g)box.scrollTo({top:g.s+(e.clientY-g.y)/m().r,behavior:'instant'})};b.onpointerup=b.onpointercancel=()=>{g=null;b.classList.remove('on')};
  (host===document.body?window:box).addEventListener('scroll',up,{passive:true});new ResizeObserver(up).observe(host===document.body?host:box.querySelector('.in'));addEventListener('resize',up);up();return up}
-const barUp=bar(document.body,document.documentElement);['dAll','dPas','dCr'].forEach(d=>bar($(d),$(d)));
+const barUp=bar(document.body,document.documentElement);['dPas','dCr'].forEach(d=>bar($(d),$(d)));
 
 // ── старт
 function size(){W=stage.clientWidth;H=stage.clientHeight;sc.forEach(o=>o&&place(o));mod?.resize();fitNx();dirty=true}
