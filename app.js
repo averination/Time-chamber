@@ -23,7 +23,7 @@ function place(o){
  o.g={x,y,iw,ih,port};
  o.fg.style.width=iw+'px';o.fg.style.height=ih+'px';o.base.style.top=(port?ih-8:H)+'px'
  const b=box(String(s.y)),rt=b.w/b.h,top=port?86:H*.105,hp=clamp(W*.066,46,100),tw=(()=>{const q=document.createElement('canvas').getContext('2d');q.font=(s.id==='you'?clamp(W*.05,40,76):hp)+'px Lebowski';return q.measureText(s.id==='you'?'Ну, это смотря где':s.n).width+W*.05})(),cl=x+c.cx*iw-Math.min(W*.94,c.mw*iw)/2,lim=H-98-(hp*(s.id==='you'?1.6:1)+160)-H*.02,it=H-250-51*(/hijri|hebrew/.test(s.id)?2:s.id==='you'?1.6:1)-(s.id==='taiwan'?27:0),bot=port?Math.min(y+c.yb*ih,it-16):cl<tw?Math.min(y+c.yb*ih,lim):y+c.yb*ih,ah=Math.max(60,bot-top),mw=port?W*(.92-(c.l||0)):Math.min(W*.94,c.mw*iw);
- let w=Math.min(mw,ah*rt*(port?1.25:1.6)),hh=Math.min(ah,w/rt*1.5);if(s.y<10)w=Math.min(w,hh*rt*1.35);
+ const[w,hh]=fitY(mw,ah,rt);
  const cx=port?W/2*(1+(c.l||0)):clamp(x+c.cx*iw,w/2+W*.02,W-w/2-W*.02);
  o.yb={x:cx-w/2,y:bot-hh,w,h:hh};o.yr.style.width=w+'px';o.yr.style.height=hh+'px';
  [...o.pts.children].forEach((q,i)=>{const X=x+s.pts[i][0]*iw,Y=y+s.pts[i][1]*ih;q.style.left=X+'px';q.style.top=Y+'px';q.hide=X<30||X>W-30||Y<70||Y>(port?it-34:H*.74)||(!port&&X<W*.5&&Y>H*.62)})}
@@ -77,13 +77,13 @@ function build(k){
  if(story===k)return;story=k;const s=S[k],r=$('story');r.replaceChildren();const w=el('<div class="tale"></div>');r.append(w);mod=mountStory(w,s,{tone:()=>{}});
  const n=(k+1)%N,x=S[n],q=PAL[x.id],dk=x.id==='you',f=el(`<section id="fin" class="s" data-t="ink"><div class="fst"><div class="slot"></div><div><h2></h2><p></p><button class="btn"></button></div></div><button id="nx" style="--paper:${q[0]};--ink:${q[1]};--acc:${q[2]};background:${dk?q[1]:q[0]};color:${dk?q[0]:q[2]}"><span class="nt">${nb(x.tease)}</span><span class="ny">${digits(x.y,1)}</span><img src="img/${x.id}.webp" alt=""><span class="btn">В следующий зал</span></button></section>`);
  f.querySelector('#nx').onclick=()=>ride(n);
- const paint=()=>{const ok=stamps.has(s.id),m=stamps.size,sl=f.querySelector('.slot');f.querySelector('.fst h2').textContent=ok?m===N?'Все десять!':'Есть штамп':'Отметься';f.querySelector('.fst p').textContent=ok?m===N?'Паспорт полный. Забирай открытку':`Уже ${m} из ${N}. Собери все и хвастайся`:'За каждый зал полагается штамп в паспорт';f.querySelector('.fst .btn').classList.toggle('go',ok);f.querySelector('.fst .btn').textContent=ok?'Открыть паспорт':'Поставить штамп';if(ok&&!sl.firstChild)sl.append(stamp(s))};
+ const paint=()=>{const ok=stamps.has(s.id),m=stamps.size,sl=f.querySelector('.slot');f.querySelector('.fst h2').textContent=ok?m===N?'Все десять!':'Есть штамп':'Отметься';f.querySelector('.fst p').textContent=ok?m===N?'Паспорт полный. Забирай лист со всеми Новыми годами':`${m} из ${N}. ${s.id==='you'?'Марка уже на общем листе':'Открытка этого зала открыта'}`:s.id==='you'?'Штамп добавит марку на лист со всеми Новыми годами':'Штамп откроет открытку этого зала';f.querySelector('.fst .btn').classList.toggle('go',ok);f.querySelector('.fst .btn').textContent=ok?'Открыть паспорт':'Поставить штамп';if(ok&&!sl.firstChild)sl.append(stamp(s))};
  f.querySelector('.fst .btn').onclick=()=>{if(stamps.has(s.id)){passport();return}stamps.add(s.id);store.set('stamps',[...stamps]);count();paint();f.querySelector('.slot').classList.add('hit');f.classList.add('shk');setTimeout(()=>thud(1.2),190);try{navigator.vibrate?.(40)}catch{}};
  paint();r.append(f);fitNx();
  $('snav').replaceChildren(...mod.names.map((c,i)=>{const b=el(`<button><span>${c}</span></button>`);b.setAttribute('aria-label',c);b.onclick=()=>chap(i);return b}));mod.frame()}
 // финал повторяет кадр следующей заставки: год стоит за тем же горизонтом
 function fitNx(){const n=document.getElementById('nx');if(!n||story<0)return;const s=S[(story+1)%N],port=W/H<.95,c=port?s.P:s.L,hn=n.clientHeight,st=n.querySelector('.nt').offsetHeight+(port?26:30),nh=hn*(port?.4:.42),k=port?Math.max(H*.78/s.ih,W/s.iw):W/s.iw,iw=s.iw*k,ih=s.ih*k;
- const b=box(String(s.y)),rt=b.w/b.h,mw=port?W*.9:Math.min(W*.94,c.mw*iw);let w=Math.min(mw,nh*rt*(port?1.25:1.6)),hh=Math.min(nh,w/rt*1.5);if(s.y<10)w=Math.min(w,hh*rt*1.35);
+ const b=box(String(s.y)),rt=b.w/b.h,mw=port?W*.9:Math.min(W*.94,c.mw*iw);const[w,hh]=fitY(mw,nh,rt);
  const x=port?clamp(W/2-c.fx*iw,W-iw,0):(W-iw)/2,bot=st+hh,y=bot-c.yb*ih,cx=port?W/2*(1+(c.l||0)*.5):clamp(x+c.cx*iw,w/2+W*.02,W-w/2-W*.02),i=n.querySelector('img'),q=n.querySelector('.ny').style;
  q.cssText=`left:${cx-w/2}px;top:${bot-hh}px;width:${w}px;height:${hh}px`;i.style.cssText=`left:${x}px;top:${y}px;width:${iw}px;height:${ih}px`;n.style.setProperty('--nb',y+ih-2+'px')}
 function chap(i){build(Math.round(p));mod.secs[i].scrollIntoView({behavior:calm?'auto':'smooth'})}
@@ -127,7 +127,7 @@ const drum=(()=>{const D=$('drum'),A=22*Math.PI/180;let q=0,v=null,g=null,raf=0,
   c.onclick=()=>{if(moved>6)return;const d=dist(k);Math.abs(d)<.5?enter():go2(Math.round(q+d))};D.append(c);return c});
  const dist=k=>{let d=(k-q)%N;if(d>N/2)d-=N;if(d<-N/2)d+=N;return d},cur=()=>((Math.round(q)%N)+N)%N;
  const enter=()=>{const k=cur();$('dAll').close();if(scrollY>10)ride(k);else to(k)};
- function fit(){const cw=C[0].clientWidth,ch=C[0].clientHeight;S.forEach((s,k)=>{const z=Math.max(ch*1.02/s.ih,cw/s.iw),iw=s.iw*z,ih=s.ih*z,ox=clamp(cw/2-s.P.fx*iw,cw-iw,0),b=box(String(s.y)),rt=b.w/b.h,bot=s.P.yb*ih,top=ch*.05,ah=bot-top;let yw=Math.min(cw*.88,ah*rt*1.25),yh=Math.min(ah,yw/rt*1.5);if(s.y<10)yw=Math.min(yw,yh*rt*1.35);
+ function fit(){const cw=C[0].clientWidth,ch=C[0].clientHeight;S.forEach((s,k)=>{const z=Math.max(ch*1.02/s.ih,cw/s.iw),iw=s.iw*z,ih=s.ih*z,ox=clamp(cw/2-s.P.fx*iw,cw-iw,0),b=box(String(s.y)),rt=b.w/b.h,bot=s.P.yb*ih,top=ch*.05,ah=bot-top;const[yw,yh]=fitY(cw*.88,ah,rt);
   C[k].querySelector('img').style.cssText=`left:${ox}px;top:0;width:${iw}px;height:${ih}px`;C[k].firstChild.innerHTML=digits(s.y,1);C[k].firstChild.style.cssText=`left:${(cw-yw)/2}px;top:${bot-yh}px;width:${yw}px;height:${yh}px`})}
  function paint(){const R=C[0].offsetWidth*1.1/Math.sin(A);C.forEach((c,k)=>{const d=dist(k),a=d*A,n=Math.abs(d),o=clamp(1-n*1.9);c.style.visibility=n>3.9?'hidden':'';c.style.transform=`translate3d(${(R*Math.sin(a)).toFixed(1)}px,0,${(R*(Math.cos(a)-1)).toFixed(1)}px) rotateY(${(a*57.296).toFixed(2)}deg) scale(${(1+.06*o).toFixed(3)})`;c.style.zIndex=100-Math.round(n*10);c.style.setProperty('--o',o.toFixed(3));c.style.setProperty('--sh',clamp((n-.4)*.22,0,.55).toFixed(3))});
   const k=cur();if(k!==on){const f=on<0;on=k;const s=S[k];$('dAll').style.setProperty('--db',PAL[s.id][1]);$('dN').textContent=s.id==='you'?'Григорианский календарь':s.n;$('dD').innerHTML=nb(s.d);$('dS').textContent=stamps.has(s.id)?'Штамп есть':k===Math.max(0,near)?'Ты тут':'';C.forEach((c,j)=>{c.setAttribute('aria-current',j===k);c.tabIndex=j===k?0:-1});
@@ -146,34 +146,69 @@ $('bPas').onclick=()=>passport();
 $('bSnd').onclick=()=>{audio(!sound);$('bSnd').setAttribute('aria-pressed',sound);if(sound)mood(S[near].id)};
 function count(){$('cnt').hidden=!stamps.size;$('cnt').textContent=stamps.size;$('bPas').setAttribute('aria-label',`Паспорт, штампов: ${stamps.size}`)}
 let sid=0;
-function stamp(s){const b=box(String(s.y)),w=Math.min(150,62*b.w/b.h*1.2),i='sp'+sid++,sx=w/b.w,sy=62/b.h;
- return el(`<svg class="stamp" viewBox="0 0 240 240" style="--k:${s.c}" role="img" aria-label="Штамп: ${s.t}"><defs><path id="${i}" d="M120 120m-89 0a89 89 0 1 1 178 0a89 89 0 1 1 -178 0"/><path id="${i}b" d="M120 120m-102 0a102 102 0 0 0 204 0"/></defs><g fill="none" stroke="currentColor"><circle cx="120" cy="120" r="115" stroke-width="5"/><circle cx="120" cy="120" r="78" stroke-width="2.5"/></g><text class="l"><textPath href="#${i}" startOffset="25%" text-anchor="middle">${s.t.toUpperCase()}</textPath></text><text class="l"><textPath href="#${i}b" startOffset="50%" text-anchor="middle">КАБИНЕТ ВРЕМЕНИ</textPath></text><g transform="translate(${120-w/2} 89) scale(${sx} ${sy})"><text x="${b.x}" y="${b.y}" font-size="200">${s.y}</text></g></svg>`)}
+function stamp(s){const b=box(String(s.y)),[w,h]=fitY(136,62,b.w/b.h),i='sp'+sid++,sx=w/b.w,sy=h/b.h;
+ return el(`<svg class="stamp" viewBox="0 0 240 240" style="--k:${s.c}" role="img" aria-label="Штамп: ${s.t}"><defs><path id="${i}" d="M120 120m-89 0a89 89 0 1 1 178 0a89 89 0 1 1 -178 0"/><path id="${i}b" d="M120 120m-102 0a102 102 0 0 0 204 0"/></defs><g fill="none" stroke="currentColor"><circle cx="120" cy="120" r="115" stroke-width="5"/><circle cx="120" cy="120" r="78" stroke-width="2.5"/></g><text class="l"><textPath href="#${i}" startOffset="25%" text-anchor="middle">${s.t.toUpperCase()}</textPath></text><text class="l"><textPath href="#${i}b" startOffset="50%" text-anchor="middle">КАБИНЕТ ВРЕМЕНИ</textPath></text><g transform="translate(${120-w/2} ${120-h/2}) scale(${sx} ${sy})"><text x="${b.x}" y="${b.y}" font-size="200">${s.y}</text></g></svg>`)}
 
 // ── паспорт и открытка
 let pick=null,cardT=0;
-function passport(){const m=stamps.size;const nxt=S.map((_,j)=>(Math.max(0,near)+j)%N).find(j=>!stamps.has(S[j].id));$('pT').textContent=m===N?'Все десять собраны':m?`${m} из ${N} штампов`:'Собери десять штампов';$('pX').textContent=m===N?'Ты обошёл весь кабинет. Забирай открытку и хвастайся':m?'Они уже на открытке. Пройди остальные залы, и паспорт будет полным':'Это твой паспорт по кабинету времени. Дочитай зал до конца и поставь штамп: он появится здесь и на открытке для сторис';$('pGo').hidden=m===N;if(m<N){$('pGo').textContent=(m?'Дальше: ':'Начать: ')+S[nxt].t;$('pGo').onclick=()=>{$('dPas').close();ride(nxt)}}
+const ALL='all',open_=k=>k===ALL?stamps.size===N:S[k].id==='you'||stamps.has(S[k].id);
+function passport(){const m=stamps.size;const nxt=S.map((_,j)=>(Math.max(0,near)+j)%N).find(j=>!stamps.has(S[j].id));$('pT').textContent=m===N?'Все десять собраны':m?`${m} из ${N} штампов`:'Собери десять штампов';$('pX').textContent=m===N?'Ты обошёл весь кабинет. Лист со всеми Новыми годами твой':'Штамп зала открывает его открытку и добавляет марку на общий лист. За все десять можно забрать лист целиком';$('pGo').hidden=m===N;if(m<N){$('pGo').textContent=(m?'Дальше: ':'Начать: ')+S[nxt].t;$('pGo').onclick=()=>{$('dPas').close();ride(nxt)}}
  $('sts').replaceChildren(...S.map((s,k)=>{const ok=stamps.has(s.id),b=el(`<button class="${ok?'ok':''}" aria-label="${s.t}${ok?', штамп есть':', штампа нет'}">${ok?'':s.y}</button>`);if(ok)b.append(stamp(s));b.onclick=()=>{$('dPas').close();ride(k)};return b}));
- pick=pick??Math.max(0,near);$('pick').replaceChildren(...S.map((s,k)=>{const b=el(`<button aria-pressed="${k===pick}" class="${k===pick?'on':''}" aria-label="${s.t}, ${s.y}">${s.y}</button>`);b.onclick=()=>{pick=k;[...$('pick').children].forEach((x,j)=>{x.classList.toggle('on',j===k);x.setAttribute('aria-pressed',j===k)});card()};return b}));
+ const c=Math.max(0,near);pick=m===N?ALL:open_(c)?c:HOME;
+ const opt=(k,t,n)=>{const o=open_(k),b=el(`<button aria-pressed="${k===pick}" class="${k===pick?'on':''}${o?'':' lk'}" aria-label="${n}${o?'':', закрыто'}">${t}</button>`);b.onclick=()=>{pick=k;[...$('pick').children].forEach(x=>{const q=x===b;x.classList.toggle('on',q);x.setAttribute('aria-pressed',q)});card()};return b};
+ $('pick').replaceChildren(opt(ALL,'Все десять','Лист из десяти марок'),...S.map((s,k)=>opt(k,s.y,`${s.t}, ${s.y}`)));
  if(!$('dPas').open){$('dPas').showModal();$('dPas').scrollTop=0}card()}
 const load=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});
-async function card(){const my=++cardT,s=S[pick],[pa,nk,ac]=PAL[s.id],dk=s.id==='you';
+// подпись и кнопки рядом с открыткой
+function side(){const o=open_(pick),all=pick===ALL,left=N-stamps.size,nx=all?S.findIndex(s=>!stamps.has(s.id)):pick;$('card').classList.toggle('lk',!o);
+ $('cT').textContent=all?'Лист на все Новые годы':'Открытка для сторис';
+ $('cP').textContent=!o?all?`Ещё ${left} ${pl(left,'штамп','штампа','штампов')}, и лист можно забрать`:'Закрыта. Поставь штамп в этом зале, и она твоя':$('cSave').hidden?'Чтобы сохранить, зажми картинку':'Скачивай и отправляй друзьям';
+ if(o)return;$('cGo').textContent='В зал: '+S[nx].t;$('cGo').onclick=()=>{$('dPas').close();ride(nx)}}
+// лист марок: 2027 во всю ширину, под ним девять соседей
+async function sheet(my){const w=1080,h=1920,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),bg='#15110F',pp='#F2ECDF',ink='#17110F',M=30,X=54,Y=262,cw=324,rh=[420,366,366,366];
+ const im=await Promise.all(S.map(s=>stamps.has(s.id)?load(`img/t_${s.id}.webp`).catch(()=>null):null));if(my!==cardT)return;
+ x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=pp;x.fillRect(M,M,w-2*M,h-2*M);x.fillStyle=ink;x.textBaseline='alphabetic';
+ x.font='150px Lebowski';x.fontKerning='none';{const t='С НОВЫМИ ГОДАМИ',q=972/x.measureText(t).width;x.font=150*q+'px Lebowski';x.fillText(t,X,196)}x.fontKerning='auto';
+ const cell=(s,i,a,b,W,H)=>{const g=16,[pa,nk,ac]=PAL[s.id],dk=s.id==='you',f=im[i],bw=W-2*g,bh=H-2*g,bb=box(String(s.y)),rt=bb.w/bb.h;x.save();x.translate(a+g,b+g);
+  const yr=(cx,bot,mw,mh,col)=>{const[yw,yh]=fitY(mw,mh,rt);x.save();x.translate(cx-yw/2,bot-yh);x.scale(yw/bb.w,yh/bb.h);x.fillStyle=col;x.font='200px Lebowski';x.fillText(s.y,bb.x,bb.y);x.restore()};
+  if(!f){x.globalAlpha=.16;x.strokeStyle=ink;x.lineWidth=3;x.setLineDash([10,9]);x.strokeRect(2,2,bw-4,bh-4);yr(bw/2,bh/2+(dk?bh*.3:44),bw*.72,dk?bh*.6:88,ink);x.restore();return}
+  x.beginPath();x.rect(0,0,bw,bh);x.clip();x.fillStyle=dk?nk:pa;x.fillRect(0,0,bw,bh);
+  const q=dk?s.L:s.P,k=dk?bw/s.iw:Math.max(bh*.94/s.ih,bw/s.iw),iw=s.iw*k,ih=s.ih*k,ox=dk?0:clamp(bw/2-q.fx*iw,bw-iw,0),oy=dk?(bh-ih)*.62:0,bot=dk?bh*.8:q.yb*ih;
+  const ir=s.id==='iran';yr(dk?bw/2:ir?bw*.592:bw/2*(1+(q.l||0)),bot,bw*(dk?.84:ir?.55:.9-(q.l||0)),bot-(dk?26:16),dk?pa:ac);x.drawImage(f,ox,oy,iw,ih);
+  if(!dk){x.fillStyle=nk;x.fillRect(0,ih-2,bw,bh);const G=x.createLinearGradient(0,bh*.56,0,bh*.86);G.addColorStop(0,nk+'00');G.addColorStop(1,nk);x.fillStyle=G;x.fillRect(0,bh*.56,bw,bh)}
+  x.fillStyle=pa;x.font=(dk?34:32)+'px Lebowski';x.fillText(s.t,16,bh-18);x.restore()};
+ const P=[[HOME,X,Y,972,rh[0]]];S.map((_,i)=>i).filter(i=>i!==HOME).forEach((i,j)=>P.push([i,X+j%3*cw,Y+rh[0]+Math.floor(j/3)*rh[1],cw,rh[1]]));
+ P.forEach(([i,...v])=>cell(S[i],i,...v));
+ // перфорация
+ x.fillStyle=bg;const dot=(a,b)=>{x.beginPath();x.arc(a,b,5.2,0,7);x.fill()},hl=(a,b,y)=>{const n=Math.round((b-a)/18);for(let i=0;i<=n;i++)dot(a+(b-a)*i/n,y)},vl=(a,b,X)=>{const n=Math.round((b-a)/18);for(let i=0;i<=n;i++)dot(X,a+(b-a)*i/n)},y1=Y+rh[0],y2=y1+3*rh[1];
+ [Y,y1,y1+rh[1],y1+2*rh[1],y2].forEach(y=>hl(X,X+972,y));[[Y,y1],[y1,y1+rh[1]],[y1+rh[1],y1+2*rh[1]],[y1+2*rh[1],y2]].forEach(([a,b],i)=>(i?[0,1,2,3]:[0,3]).forEach(k=>vl(a,b,X+k*cw)));
+ // гашение: круглый штамп с датой на стыке марок
+ const D=new Date(),dt=[D.getDate(),D.getMonth()+1,D.getFullYear()%100].map(v=>String(v).padStart(2,'0')).join('.');
+ const pm=(a,b,r,t,col)=>{x.save();x.translate(a,b);x.rotate(t);x.globalAlpha=.9;x.strokeStyle=x.fillStyle=col;x.lineWidth=3.5;[r,r*.64].forEach(z=>{x.beginPath();x.arc(0,0,z,0,7);x.stroke()});x.textAlign='center';x.font=r*.36+'px Lebowski';x.fillText(dt,0,r*.13);x.font='500 '+r*.2+'px Mono';const T='КАБИНЕТ ВРЕМЕНИ · ';for(let i=0;i<T.length;i++){x.save();x.rotate(i/T.length*Math.PI*2);x.fillText(T[i],0,-r*.75);x.restore()}x.restore()};
+ P.forEach(([i,a,b,W,H],j)=>{if(im[i])j?pm(a+W-62,b+H-66,46,(j%3-1)*.35-.2,PAL[S[i].id][0]):pm(a+W-112,b+H-108,78,-.22,PAL.you[0])});
+ x.fillStyle=ink;x.font='26px Mono';x.fillText('Кабинет времени',X,1862);x.textAlign='right';x.fillText(`${stamps.size} из ${N}`,w-X,1862);x.textAlign='left';
+ try{$('cImg').src=c.toDataURL('image/jpeg',.92)}catch{return}card.c=c;$('cImg').alt=`Лист марок с Новыми годами: ${stamps.size} из ${N}`}
+async function card(){const my=++cardT;side();if(pick===ALL)return sheet(my);const s=S[pick],[pa,nk,ac]=PAL[s.id],dk=s.id==='you';
  let fg;try{fg=await load(`img/${s.id}.webp`)}catch{return}if(my!==cardT)return;
  const w=1080,h=1920,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=dk?nk:pa;x.fillRect(0,0,w,h);
  const ph=1340,k=Math.max(ph/s.ih,w/s.iw),iw=s.iw*k,ih=s.ih*k,ox=clamp(w/2-s.P.fx*iw,w-iw,0);
- const b=box(String(s.y)),rt=b.w/b.h,bot=s.P.yb*ih,ah=bot-130;let yw=Math.min(w*.9,ah*rt*1.25),yh=Math.min(ah,yw/rt*1.5);if(s.y<10)yw=Math.min(yw,yh*rt*1.35);
- x.save();x.translate(w/2-yw/2,bot-yh);x.scale(yw/b.w,yh/b.h);x.fillStyle=dk?pa:ac;x.font='200px Lebowski';x.fillText(s.y,b.x,b.y);x.restore();
+ const b=box(String(s.y)),rt=b.w/b.h,bot=s.P.yb*ih,ah=bot-130;const[yw,yh]=fitY(w*(.9-(s.P.l||0)),ah,rt);
+ x.save();x.translate(w/2*(1+(s.P.l||0))-yw/2,bot-yh);x.scale(yw/b.w,yh/b.h);x.fillStyle=dk?pa:ac;x.font='200px Lebowski';x.fillText(s.y,b.x,b.y);x.restore();
  x.drawImage(fg,ox,0,iw,ih);x.fillStyle=nk;x.fillRect(0,ih-6,w,h);const g=x.createLinearGradient(0,820,0,1180);g.addColorStop(0,nk+'00');g.addColorStop(1,nk);x.fillStyle=g;x.fillRect(0,820,w,h);
  const tag=(t,f,X,Y,r)=>{x.font=f;const m=x.measureText(t).width;x.fillStyle=dk?nk:pa;x.fillRect(r?X-m-14:X-14,38,m+28,56);x.fillStyle=dk?pa:nk;x.textAlign=r?'right':'left';x.fillText(t,X,Y);x.textAlign='left'};tag(LOC[s.id][1],'26px Mono',60,74);tag(LOC[s.id][0],`34px ${LOC[s.id][2]}`,w-60,77,1);
  x.fillStyle=pa;x.font='188px Lebowski';x.letterSpacing='0px';x.fontKerning='none';['С НОВЫМ',`${s.y}-М ГОДОМ!`].forEach((t,i)=>{const q=Math.min(1,960/x.measureText(t).width);x.save();x.translate(58,1300+i*176);x.scale(q,1);x.fillText(t,0,0);x.restore()});
  x.fontKerning='auto';x.font='600 42px Text';x.fillText(s.id==='you'?'Ну, это смотря где':s.n+(s.no?', тут он уже идёт':''),62,1552);
- const got=S.filter(q=>stamps.has(q.id)),r=got.length>5?84:96;got.forEach((q,i)=>{const cx=60+r/2+i*(r+13);x.save();x.translate(cx,1690);x.rotate((i%3-1)*.16);x.strokeStyle=x.fillStyle=pa;x.lineWidth=4;x.beginPath();x.arc(0,0,r/2-3,0,7);x.stroke();const bb=box(String(q.y)),hh=r*.36,ww=Math.min(r*.68,hh*bb.w/bb.h);x.scale(ww/bb.w,hh/bb.h);x.font='200px Lebowski';x.fillText(q.y,-bb.w/2+bb.x,bb.y-bb.h/2);x.restore()});
+ const got=S.filter(q=>stamps.has(q.id)),r=got.length>5?84:96;got.forEach((q,i)=>{const cx=60+r/2+i*(r+13);x.save();x.translate(cx,1690);x.rotate((i%3-1)*.16);x.strokeStyle=x.fillStyle=pa;x.lineWidth=4;x.beginPath();x.arc(0,0,r/2-3,0,7);x.stroke();const bb=box(String(q.y)),[ww,hh]=fitY(r*.7,r*.36,bb.w/bb.h);x.scale(ww/bb.w,hh/bb.h);x.font='200px Lebowski';x.fillText(q.y,-bb.w/2+bb.x,bb.y-bb.h/2);x.restore()});
  x.fillStyle=pa;x.font='26px Mono';x.fillText('Кабинет времени',62,1840);if(got.length){x.textAlign='right';x.fillText(`${got.length} из ${N}`,w-62,1840);x.textAlign='left'}
+
+ if(!open_(pick)){ // закрытую рисуем сразу размытой, чтобы её нельзя было сохранить в обход
+  const t=document.createElement('canvas');t.width=36;t.height=64;const q=t.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,36,64);x.imageSmoothingQuality='high';x.drawImage(t,0,0,w,h);x.fillStyle=nk+'66';x.fillRect(0,0,w,h);
+  x.fillStyle=x.strokeStyle=pa;x.lineWidth=18;x.beginPath();x.arc(540,850,62,Math.PI,0);x.lineTo(602,900);x.moveTo(478,850);x.lineTo(478,900);x.stroke();x.fillRect(440,895,200,160)}
  try{$('cImg').src=c.toDataURL('image/jpeg',.92)}catch{return}card.c=c;$('cImg').alt=`Открытка: с Новым ${s.y}-м годом`}
-$('cP').textContent='Выбери год. Чтобы сохранить, зажми картинку';
-const blob=()=>new Promise(r=>card.c.toBlob(r,'image/jpeg',.92)),fn=()=>`s-novym-${S[pick].y}.jpg`;
+const blob=()=>new Promise(r=>card.c.toBlob(r,'image/jpeg',.92)),fn=()=>pick===ALL?'s-novymi-godami.jpg':`s-novym-${S[pick].y}.jpg`;
 (async()=>{let dl=null;const btn=$('cSave');try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch{}
- const alone=(()=>{try{return self===top}catch{return false}})();if(!dl&&!alone)return;btn.hidden=false;$('cP').textContent='Выбери год';
- btn.onclick=async()=>{if(!card.c)return;const b=await blob();try{if(dl){await dl.save({filename:fn(),data:b});return}
+ const alone=(()=>{try{return self===top}catch{return false}})();if(!dl&&!alone)return;btn.hidden=false;if(pick!=null)side();
+ btn.onclick=async()=>{if(!card.c||!open_(pick))return;const b=await blob();try{if(dl){await dl.save({filename:fn(),data:b});return}
   const f=new File([b],fn(),{type:'image/jpeg'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn();a.click()}catch{btn.textContent='Не вышло. Зажми картинку'}}})();
 $('cr').innerHTML=`<p>Всё с Wikimedia Commons. Мы кадрировали, вырезали и перевели в гравюру.</p><ul>${CREDITS.map(c=>`<li>${c[0]}: ${c[1]}, ${c[2]}</li>`).join('')}</ul><p>Годы посчитаны на 1 января 2027-го. Даты лунных календарей примерные: в жизни их уточняют по небу</p>`;

@@ -5,7 +5,9 @@ const MON=['января','февраля','марта','апреля','мая',
 const pl=(n,a,b,c)=>{const d=n%100,e=n%10;return d>10&&d<20?c:e===1?a:e>1&&e<5?b:c};
 const _m=document.createElement('canvas').getContext('2d');
 function box(s){_m.font='200px Lebowski';const m=_m.measureText(s),z=_m.measureText('0'),l=m.actualBoundingBoxLeft,w=l+m.actualBoundingBoxRight,h=z.actualBoundingBoxAscent+z.actualBoundingBoxDescent;return{w:w||1,h:h||1,x:l,y:z.actualBoundingBoxAscent}}
-function digits(s,stretch){s=String(s);const b=box(s);return`<svg viewBox="0 0 ${b.w.toFixed(1)} ${b.h.toFixed(1)}" ${stretch?'preserveAspectRatio="none"':''} aria-hidden="true"><text x="${b.x}" y="${b.y}" font-size="200">${s}</text></svg>`}
+// год вписан в рамку без растяжения
+const fitY=(mw,ah,rt)=>{const w=Math.min(mw,ah*rt);return[w,w/rt]};
+function digits(s,stretch){s=String(s);const b=box(s);return`<svg viewBox="0 0 ${b.w.toFixed(1)} ${b.h.toFixed(1)}" ${stretch?'preserveAspectRatio="xMinYMax meet"':''} aria-hidden="true"><text x="${b.x}" y="${b.y}" font-size="200">${s}</text></svg>`}
 
 // ── календари: год на 1 января, на 31 декабря и когда сменился
 const jd=(y,m,d)=>Math.floor(Date.UTC(y,m-1,d)/864e5)+2440588;
@@ -88,11 +90,13 @@ const W_={
  why(){return el(`<div class="dw">${[['1','Число','Папа Григорий XIII, 1582 год','Убрал лишние дни. Иначе вместо 1 января было бы ещё 19 декабря'],['января','Месяц','Юлий Цезарь, 45 год до нашей эры','Ввёл год из 365 дней, високосные и начало года с января'],['2027','Год','Монах Дионисий, 525 год','Повёл счёт от Рождества, чтобы не поминать тирана']].map(x=>`<div><span class="mono">${x[1]}</span><b>${x[0]}</b><h3>${nb(x[2])}</h3><p>${nb(x[3])}</p></div>`).join('')}</div>`)},
  nyl({l}){return el(`<div class="ny nyl">${l.map(x=>`<div><span>${x[0]}<small>${x[1]}</small></span><b>${x[2]}</b></div>`).join('')}</div>`)},
  yr0(){return el(`<div class="y0">${[['Таиланд',[0,1,2,3]],['Шри-Ланка и Мьянма',[1,2,3,4]]].map(r=>`<p>${r[0]}</p><div class="zn">${r[1].map((v,k)=>`<b${k?'':' class="x"'}>${v}</b>`).join('')}</div>`).join('')}<p class="cap">Цветом отмечен год ухода Будды</p></div>`)},
+ gens(){let t=0;const L=[['Адам',130],['Сиф',105],['Енос',90],['Каинан',70],['Малелеил',65],['Иаред',162],['Енох',65],['Мафусал',187],['Ламех',182]];
+  return el(`<div class="gn"><p><span>Отец</span><span>Стал им в</span><span>Год от сотворения</span></p>${L.map(([n,a])=>{t+=a;return`<div style="--v:${(t/1056).toFixed(3)}"><span>${n}</span><b>${a}</b><b>${t}</b></div>`}).join('')}<p class="cap">В 1056-м у Ламеха родился Ной</p></div>`)},
  sunset(){
   const e=el(`<div><div class="sky"><u></u><div><span>По-нашему<b></b></span><span class="r">По-еврейски<b></b></span></div></div>${range(720,1800,900,'Время суток')}<p class="cap"></p></div>`),i=e.querySelector('input'),s=e.firstChild,u=e.querySelector('u'),b=e.querySelectorAll('b'),c=e.querySelector('.cap');let nt=null;
   const mix=(a,z,t)=>a.map((v,j)=>Math.round(v+(z[j]-v)*t)),K=[[720,[92,160,220],[190,222,240]],[1000,[96,140,200],[250,200,130]],[1104,[60,60,120],[250,120,70]],[1200,[14,16,42],[40,34,70]],[1800,[10,12,34],[24,26,56]]];
   i.oninput=()=>{const v=+i.value,k=Math.max(0,K.findIndex(x=>x[0]>=v)-1),A=K[k],B=K[k+1],t=clamp((v-A[0])/(B[0]-A[0])),n=v>=1104;s.style.background=`linear-gradient(rgb(${mix(A[1],B[1],t)}),rgb(${mix(A[2],B[2],t)}) 74%)`;u.style.cssText=`left:${22+(v-720)/384*46}%;top:${18+Math.pow(clamp((v-720)/384,0,1.4),1.7)*66}%`;
-   b[0].textContent=v>=1440?'2 октября':'1 октября';b[1].textContent=n?'1 тишрея 5788':'29 элула 5787';c.textContent=`${Math.floor(v/60)%24}:${String(v%60).padStart(2,'0')}. ${n?v<1440?'Солнце село, Новый год уже идёт':'А вот и наша полночь. Опоздала':'Ещё старый год'}`;if(nt!==null&&n&&!nt)thud(.7);nt=n};i.oninput();return e},
+   b[0].textContent=v>=1440?'2 октября':'1 октября';b[1].textContent=n?'1 тишрея 5788':'29 элула 5787';const hh=Math.floor((v-1104)/60);c.textContent=`${Math.floor(v/60)%24}:${String(v%60).padStart(2,'0')}. ${!n?'Ещё старый год':v<1440?'Солнце село, Новый год уже идёт':v>1790?'Утро. Новому году уже почти 12 часов':`Новому году уже ${hh} ${pl(hh,'час','часа','часов')}, а у нас только сменилось число`}`;if(nt!==null&&n&&!nt)thud(.7);nt=n};i.oninput();return e},
  left(_,st){const e=el(`<div><p class="nyh">${st.until} осталось</p><p class="leftbig"></p></div>`),t=()=>e.lastChild.textContent=leftText(st);t();const id=setInterval(()=>e.isConnected?t():clearInterval(id),1000);return e},
  born(o={},st){const id='by-'+st.id;
   const e=el(`<div class="born${o.eras?' be':''}${o.all?' ba':''}"><label for="${id}">Мой год рождения<input id="${id}" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="off"></label><output for="${id}"></output></div>`),i=e.querySelector('input'),u=e.querySelector('output');
