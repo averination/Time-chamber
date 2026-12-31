@@ -100,7 +100,7 @@ const W_={
  left(_,st){const e=el(`<div><p class="nyh">${st.until} осталось</p><p class="leftbig"></p></div>`),t=()=>e.lastChild.textContent=leftText(st);t();const id=setInterval(()=>e.isConnected?t():clearInterval(id),1000);return e},
  born(o={},st){const id='by-'+st.id;
   const e=el(`<div class="born${o.eras?' be':''}${o.all?' ba':''}"><label for="${id}">Мой год рождения<input id="${id}" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="off"></label><output for="${id}"></output></div>`),i=e.querySelector('input'),u=e.querySelector('output');
-  const show=()=>{res();if(i.value==='1910')u.insertAdjacentHTML('afterbegin',`<div class="naomi"><b>Наоми, это вы?</b><p>${nb('Здравствуйте и с Новым годом! Наоми Уайтхед из США родилась в 1910-м. Ей 116, и с декабря 2026-го она старейший человек на Земле')}</p></div>`)};
+  const show=()=>{res();align();if(i.value==='1910')u.insertAdjacentHTML('afterbegin',`<div class="naomi"><b>Наоми, это вы?</b><p>${nb('Здравствуйте и с Новым годом! Наоми Уайтхед из США родилась в 1910-м. Ей 116, и с декабря 2026-го она старейший человек на Земле')}</p></div>`)};
   const res=()=>{const y=+i.value;if(!/^\d{4}$/.test(i.value)){u.innerHTML=o.eras?`<p class="say">Впиши год, и мы скажем, какая тогда шла эпоха</p><div class="er5">${ERA.map(x=>`<span><img src="img/${x.im}.webp" alt="">${x.n}</span>`).join('')}</div>`:'<p class="say">Впиши четыре цифры, остальное посчитаем</p>';return}
    if(y<1910||y>2027){u.innerHTML=`<p class="say">${y>2027?'Ого, гость из будущего. Нам бы что-нибудь до 2027-го':'Старейшему человеку на Земле 116. Ты точно не ошибся годом?'}</p>`;return}
    bornYear=i.value;store.set('born',bornYear);
@@ -111,7 +111,16 @@ const W_={
    if(o.doc){const k=y-1911,b=1912-y;u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(k>0?k:b)}</div><p class="say">${nb(k<1?`Республики ещё не было: до её первого года ${b===1?'оставался':'оставалось'} ${b} ${pl(b,'год','года','лет')}`:y<1945?`По этому счёту ты ${k}-го года. Но островом тогда владела Япония, и в документах писали японские годы`:`В тайваньских документах у тебя стоял бы ${k}-й год рождения`)}</p>`;return}
    if(o.eth&&y<2027){u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(y-7)}</div><p class="say">${nb(`В ${y}-м в Эфиопии шёл ${y-8}-й, а с сентября ${y-7}-й. Но и сейчас там не 2027-й, а 2019-й. Год другой, а возраст тот же`)}</p>`;return}
    const r=CAL[st.id](y),n=2027-y,q=Math.floor(n*12.3683),l=`${Math.floor(q/12)} ${pl(Math.floor(q/12),'год','года','лет')} и ${q%12} ${pl(q%12,'месяц','месяца','месяцев')}`;
-   u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(r.y[r.y.length-1])}</div><p class="say">${r.y.length>1?`А в начале года ещё ${r.y[0]}-й: ${r.w}`:r.w[0].toUpperCase()+r.w.slice(1)}${o.age&&n>0?`. В 2027-м тебе ${n}, а по Луне ${l}`:''}${st.id==='rus'?`. На Руси сказали бы «лето ${r.y[r.y.length-1]}-е»: летом тогда звали год. Отсюда и «сколько тебе лет»`:''}</p>`};
+   u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(r.y[r.y.length-1])}</div><p class="say">${r.y.length>1?`А в начале года ещё ${r.y[0]}-й: ${r.w}`:r.w[0].toUpperCase()+r.w.slice(1)}${o.age&&n>0?`. В 2027-м тебе ${n}, а по Луне ${l}`:''}${st.id==='rus'?`. На Руси сказали бы «лето <span style="white-space:nowrap">${r.y[r.y.length-1]}-е</span>»: летом тогда звали год. Отсюда и «сколько тебе лет»`:''}</p>`};
+  // низ большой даты справа ставим на низ цифр в поле ввода
+  const align=()=>{const g=u.querySelector('.bigy'),v=g?.querySelector('svg');if(!v)return;g.style.removeProperty('margin-top');
+   const at=x=>{let l=0,t=0;for(;x&&x!==document.body;x=x.offsetParent){l+=x.offsetLeft;t+=x.offsetTop}return{l,t}},I=at(i),G=at(g);
+   if(G.l<I.l+i.offsetWidth-2)return;
+   const f=parseFloat(getComputedStyle(i).fontSize),c=document.createElement('canvas').getContext('2d');c.font=f+'px Lebowski';
+   const m=c.measureText(i.value||i.placeholder),left=I.t+(i.clientHeight-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent+m.actualBoundingBoxDescent;
+   const B=v.viewBox.baseVal,w=v.clientWidth||v.getBoundingClientRect().width,h=v.getBoundingClientRect().height,right=G.t+(h+B.height*Math.min(w/B.width,h/B.height))/2;
+   g.style.setProperty('margin-top',(parseFloat(getComputedStyle(g).marginTop)+left-right)+'px','important')};
+  new ResizeObserver(()=>requestAnimationFrame(align)).observe(i);document.fonts.ready.then(()=>align());
   i.value=bornYear;i.oninput=()=>{i.value=i.value.replace(/\D/g,'');show();dispatchEvent(new Event('scroll'));if(i.value.length===4){blip(660);if(o.eras&&innerWidth<=820&&u.querySelector('.era')){i.blur();u.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})}}};show();return e}
 };
 function leftMs(st){return(st.at==='local'?+new Date(2027,0,1):Date.parse(st.at))-Date.now()}
