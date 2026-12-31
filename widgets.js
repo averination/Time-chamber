@@ -111,7 +111,7 @@ const W_={
    if(o.doc){const k=y-1911,b=1912-y;u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(k>0?k:b)}</div><p class="say">${nb(k<1?`Республики ещё не было: до её первого года ${b===1?'оставался':'оставалось'} ${b} ${pl(b,'год','года','лет')}`:y<1945?`По этому счёту ты ${k}-го года. Но островом тогда владела Япония, и в документах писали японские годы`:`В тайваньских документах у тебя стоял бы ${k}-й год рождения`)}</p>`;return}
    if(o.eth&&y<2027){u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(y-7)}</div><p class="say">${nb(`В ${y}-м в Эфиопии шёл ${y-8}-й, а с сентября ${y-7}-й. Но и сейчас там не 2027-й, а 2019-й. Год другой, а возраст тот же`)}</p>`;return}
    const r=CAL[st.id](y),n=2027-y,q=Math.floor(n*12.3683),l=`${Math.floor(q/12)} ${pl(Math.floor(q/12),'год','года','лет')} и ${q%12} ${pl(q%12,'месяц','месяца','месяцев')}`;
-   u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(r.y[r.y.length-1])}</div><p class="say">${r.y.length>1?`А в начале года ещё ${r.y[0]}-й: ${r.w}`:r.w[0].toUpperCase()+r.w.slice(1)}${o.age&&n>0?`. В 2027-м тебе ${n}, а по Луне ${l}`:''}</p>`};
+   u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(r.y[r.y.length-1])}</div><p class="say">${r.y.length>1?`А в начале года ещё ${r.y[0]}-й: ${r.w}`:r.w[0].toUpperCase()+r.w.slice(1)}${o.age&&n>0?`. В 2027-м тебе ${n}, а по Луне ${l}`:''}${st.id==='rus'?`. На Руси сказали бы «лето ${r.y[r.y.length-1]}-е»: летом тогда звали год. Отсюда и «сколько тебе лет»`:''}</p>`};
   i.value=bornYear;i.oninput=()=>{i.value=i.value.replace(/\D/g,'');show();dispatchEvent(new Event('scroll'));if(i.value.length===4){blip(660);if(o.eras&&innerWidth<=820&&u.querySelector('.era')){i.blur();u.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})}}};show();return e}
 };
 function leftMs(st){return(st.at==='local'?+new Date(2027,0,1):Date.parse(st.at))-Date.now()}
@@ -119,4 +119,4 @@ function leftText(st){const m=leftMs(st);if(m<=0)return'Уже наступил'
 
 
 const dot=t=>t.replace(/\.$/,'');
-const nb=t=>t.replace(/(^|[\s(«])(в|и|с|к|на|не|а|о|у|по|за|до|от|из|их|ни|то)\s(?=\S)/gi,'$1$2\u00a0').replace(/([\d\u00a0а-яё]*\d+-[а-я]+)/gi,'<span class="nb">$1</span>');
+const nb=t=>t.replace(/(^|[\s(«])(в|и|с|к|на|не|а|о|у|по|за|до|от|из|их|ни|то)\s(?=\S)/gi,'$1$2\u00a0').replace(/(\d) (?=(январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр|час|дн|день|лет|год|минут|раз))/gi,'$1\u00a0').replace(/([\d\u00a0а-яё]*\d+-[а-я]+)/gi,'<span class="nb">$1</span>');
