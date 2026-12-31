@@ -48,8 +48,8 @@ const W_={
    if(old&&!calm){const o={duration:560,easing:'cubic-bezier(.5,0,.1,1)',fill:'both'};old.animate([{transform:'none'},{transform:`translateY(${-104*dir}%)`}],o).onfinish=()=>old.remove();nw.animate([{transform:`translateY(${104*dir}%)`},{transform:'none'}],o)}else old?.remove();
    p.textContent=s[n][1];bt.textContent=n===s.length-1?'Ещё раз':b};
   show(0);bt.onclick=()=>{const back=i===s.length-1;i=back?0:i+1;show(i,back||+s[i][0]<+s[i-1][0]?-1:1);thud(.4)};return e},
- axis({e,b},st){const m=Math.max(2027,st.y);
-  return el(`<div class="bars"><div class="c"><span><i style="font-style:normal">${e}</i><em style="font-style:normal">${st.y}</em></span><b style="--v:${st.y/m}"></b></div><div><span><i style="font-style:normal">${b||'Рождество, как его посчитал Дионисий'}</i><em style="font-style:normal">2027</em></span><b style="--v:${2027/m}"></b></div></div>`)},
+ axis({e,b,v=2027},st){const m=Math.max(v,st.y);
+  return el(`<div class="bars${v===2027?'':' same'}"><div class="c"><span><i style="font-style:normal">${e}</i><em style="font-style:normal">${st.y}</em></span><b style="--v:${st.y/m}"></b></div><div><span><i style="font-style:normal">${b||'Рождество, как его посчитал Дионисий'}</i><em style="font-style:normal">${v}</em></span><b style="--v:${v/m}"></b></div></div>`)},
  era(){
   const e=el(`<div><div class="bigy" style="height:clamp(130px,26vh,250px)"></div>${range(1868,2027,2027,'Год по-нашему')}<p class="cap"></p></div>`),i=e.querySelector('input'),y=e.firstChild,p=e.lastChild;let o='';
   i.oninput=()=>{const r=eraOf(+i.value),t=r[r.length-1];y.innerHTML=digits(t[1]);p.textContent=`${i.value}: ${r.map(x=>x[0]+' '+x[1]).join(', потом ')}`;if(o&&o!==t[0])thud(.5);o=t[0]};i.oninput();return e},
@@ -62,8 +62,8 @@ const W_={
   i.oninput=()=>{const y=+i.value,r=[];for(let h=islY(jd(y,1,1));h<=islY(jd(y,12,31));h++){const j=isl0(h,9,1);if(j>=jd(y,1,1)&&j<=jd(y,12,31))r.push(j)}
    g.innerHTML=r.map(j=>{const p=pol(160,(j-jd(y,1,1))/365*TAU);return`<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="var(--fg)" stroke="var(--bg)" stroke-width="5"/>`}).join('');t.textContent=y;
    c.textContent='Рамадан начнётся примерно '+r.map(j=>{const d=new Date((j-2440588)*864e5);return d.getUTCDate()+' '+MON[d.getUTCMonth()]}).join(' и ');if(r.length>1)thud(.4)};i.oninput();return e},
- moon(){const S=['Луны не видно. Ждём','Вот он, тонкий серп. Месяц начался'];
-  const e=el(`<div><svg class="ring" viewBox="70 20 260 260" role="img" aria-label="Фаза луны"><defs><clipPath id="mph"><path/></clipPath></defs><circle cx="200" cy="150" r="120" fill="var(--fg)" opacity=".1"/><image href="img/c_moon.webp" x="80" y="30" width="240" height="240" clip-path="url(#mph)"/></svg>${range(0,29,0,'Возраст луны в днях')}<p class="cap"></p></div>`),i=e.querySelector('input'),p=e.querySelector('path'),c=e.querySelector('.cap');
+ moon(){const S=['Луны ещё не видно, месяц не начался','Вот он, тонкий серп. Месяц начался'];
+  const e=el(`<div><svg class="ring" viewBox="70 20 260 260" role="img" aria-label="Фаза Луны"><defs><clipPath id="mph"><path/></clipPath></defs><circle cx="200" cy="150" r="120" fill="var(--fg)" opacity=".1"/><image href="img/c_moon.webp" x="80" y="30" width="240" height="240" clip-path="url(#mph)"/></svg>${range(0,29,0,'Возраст Луны в днях')}<p class="cap"></p></div>`),i=e.querySelector('input'),p=e.querySelector('path'),c=e.querySelector('.cap');
   i.oninput=()=>{const d=+i.value,f=d/29.53*TAU,k=Math.cos(f),r=120,w=d<14.8;p.setAttribute('d',d?`M200 30A${r} ${r} 0 0 ${w?1:0} 200 270A${Math.abs(k)*r} ${r} 0 0 ${(k>0)===w?0:1} 200 30Z`:'');
    c.textContent=d===0?S[0]:d<3?S[1]:d<14?`Луна растёт, ей ${d} ${pl(d,'день','дня','дней')}`:d<17?'Полнолуние. Середина месяца':d<28?'Луна убывает. Скоро опять смотреть на небо':'Почти исчезла. На 29-й вечер ищем новый серп';if(d===1)blip(880)};i.oninput();return e},
  clock(){
@@ -95,7 +95,7 @@ const W_={
     u.firstChild.animate?.([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:calm?1:480,easing:'cubic-bezier(.2,1,.3,1)'});return}
    if(o.doc){const k=y-1911,b=1912-y;u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(k>0?k:b)}</div><p class="say">${nb(k<1?`Республики ещё не было: до её первого года ${b===1?'оставался':'оставалось'} ${b} ${pl(b,'год','года','лет')}`:y<1945?`По этому счёту ты ${k}-го года. Но островом тогда владела Япония, и в документах писали японские годы`:`В тайваньских документах у тебя стоял бы ${k}-й год рождения`)}</p>`;return}
    const r=CAL[st.id](y),n=2027-y,q=Math.floor(n*12.3683),l=`${Math.floor(q/12)} ${pl(Math.floor(q/12),'год','года','лет')} и ${q%12} ${pl(q%12,'месяц','месяца','месяцев')}`;
-   u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(r.y[r.y.length-1])}</div><p class="say">${r.y.length>1?`А в начале года ещё ${r.y[0]}-й: ${r.w}`:r.w[0].toUpperCase()+r.w.slice(1)}${o.age&&n>0?`. В 2027-м тебе ${n}, а по луне ${l}`:''}</p>`};
+   u.innerHTML=`<div class="bigy" style="height:clamp(110px,22vh,210px)">${digits(r.y[r.y.length-1])}</div><p class="say">${r.y.length>1?`А в начале года ещё ${r.y[0]}-й: ${r.w}`:r.w[0].toUpperCase()+r.w.slice(1)}${o.age&&n>0?`. В 2027-м тебе ${n}, а по Луне ${l}`:''}</p>`};
   i.value=bornYear;i.oninput=()=>{i.value=i.value.replace(/\D/g,'');show();dispatchEvent(new Event('scroll'));if(i.value.length===4){blip(660);if(o.eras&&innerWidth<=820&&u.querySelector('.era')){i.blur();u.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})}}};show();return e}
 };
 function leftMs(st){return(st.at==='local'?+new Date(2027,0,1):Date.parse(st.at))-Date.now()}
