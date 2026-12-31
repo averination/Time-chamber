@@ -104,6 +104,15 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tx=e.clientX/W*2-1;ty=e.clientY/H*2-1}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on){if(Math.abs(dx)<8||Math.abs(dy)>Math.abs(dx))return;drag.on=1;go=null;stage.classList.add('drag');try{stage.setPointerCapture(e.pointerId)}catch{}}
  drag.v=.6*drag.v+.4*(e.clientX-drag.l);drag.l=e.clientX;p=clamp(drag.p-dx/(W*.8),0,N-1);dirty=true;hint(0)});
+// наклон телефона вместо мыши. Ноль плавно подстраивается под то, как держат телефон
+if(!calm&&matchMedia('(pointer:coarse)').matches&&'DeviceOrientationEvent' in window){let b0=null,g0=0;
+ const tilt=e=>{if(e.beta==null||e.gamma==null)return;const an=(screen.orientation?.angle??window.orientation??0)*Math.PI/180,b=e.beta,g=e.gamma;
+  if(b0==null||Math.abs(b-b0)>45||Math.abs(g-g0)>45){b0=b;g0=g}b0+=(b-b0)*.008;g0+=(g-g0)*.008;if(scrollY>H)return;
+  const u=(g-g0)/16,v=(b-b0)/16;tx=clamp(u*Math.cos(an)+v*Math.sin(an),-1,1);ty=clamp(v*Math.cos(an)-u*Math.sin(an),-1,1)};
+ const on=()=>addEventListener('deviceorientation',tilt,{passive:true}),ask=DeviceOrientationEvent.requestPermission;
+ // айфон пускает к датчику только после системного вопроса по нажатию, поэтому спрашиваем вместе с включением звука
+ const req=()=>ask.call(DeviceOrientationEvent).then(r=>r==='granted'&&on());
+ if(typeof ask==='function')req().catch(()=>$('bSnd').addEventListener('click',()=>req().catch(()=>{}),{once:true}));else on()}
 stage.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,#tape')||scrollY>H*.3)return;closePop();drag={x:e.clientX,y:e.clientY,l:e.clientX,p,v:0,id:e.pointerId}});
 const drop=()=>{if(!drag)return;const g=drag;drag=null;stage.classList.remove('drag');if(!g.on)return;const b=Math.round(g.p),k=clamp(Math.abs(g.v)>2?(g.v<0?Math.floor(p)+1:Math.ceil(p)-1):Math.abs(p-b)>.28?b+Math.sign(p-b):b,0,N-1);run(p,k,520,mark);go.out=1};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
