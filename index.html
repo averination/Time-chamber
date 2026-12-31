@@ -5,6 +5,16 @@
 <meta property="og:title" content="Кабинет времени">
 <meta property="og:description" content="Десять календарей и ни одного общего года">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://time-chamber-mocha.vercel.app/">
+<meta property="og:site_name" content="Кабинет времени">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://time-chamber-mocha.vercel.app/img/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Крупный 2570 за силуэтом бангкокского храма и подпись «Кабинет времени»">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://time-chamber-mocha.vercel.app/img/og.jpg">
 <meta name="claude:search" content="Новогодний интерактивный сайт о том, какой сейчас год в разных календарях. Десять залов от 9-го года в Японии до 7535-го на Руси до Петра. Гравюрные картинки, гигантские строки, музейные предметы в рамках и марках, смена тёмных и светлых экранов, вопросы, год рождения в десяти календарях, паспорт со штампами и открытка.">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="icon" href="img/icon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -72,7 +82,7 @@ svg text{font-family:Lebowski;fill:currentColor}
 #ui{position:absolute;z-index:4;left:var(--pad);right:var(--pad);bottom:calc(98px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:28px;pointer-events:none}#ui button{pointer-events:auto}
 #info{max-width:76vw;transition:opacity .25s,transform .5s var(--out)}#info.x{opacity:0;transform:translateY(14px)}
 #info h1{font-size:clamp(46px,6.6vw,100px);line-height:1;letter-spacing:-.015em}#info.long h1{font-size:clamp(40px,5vw,76px)}
-#info p{margin-top:14px;max-width:23em;font-size:clamp(19px,1.6vw,25px);line-height:1.34;font-weight:600;letter-spacing:-.015em}
+#info p{text-wrap:balance;margin-top:14px;max-width:23em;font-size:clamp(19px,1.6vw,25px);line-height:1.34;font-weight:600;letter-spacing:-.015em}
 #cta{margin-top:22px;--i:var(--i-d)}
 #act{text-align:right;transition:opacity .25s}#act.x{opacity:0}#left{display:block;white-space:pre-line}
 #tape{position:absolute;z-index:4;left:0;right:0;bottom:env(safe-area-inset-bottom);padding:0 var(--pad) 12px;display:grid;grid-template-columns:repeat(5,1fr) minmax(108px,1fr) repeat(4,1fr);overflow-x:auto;scrollbar-width:none}#tape::-webkit-scrollbar{display:none}
