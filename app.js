@@ -135,9 +135,9 @@ async function card(){const my=++cardT,s=S[pick],[pa,nk,ac]=PAL[s.id],dk=s.id===
  const b=box(String(s.y)),rt=b.w/b.h,bot=s.P.yb*ih,ah=bot-130;let yw=Math.min(w*.9,ah*rt*1.25),yh=Math.min(ah,yw/rt*1.5);if(s.y<10)yw=Math.min(yw,yh*rt*1.35);
  x.save();x.translate(w/2-yw/2,bot-yh);x.scale(yw/b.w,yh/b.h);x.fillStyle=dk?pa:ac;x.font='200px Year';x.fillText(s.y,b.x,b.y);x.restore();
  x.drawImage(fg,ox,0,iw,ih);x.fillStyle=nk;x.fillRect(0,ih-6,w,h);const g=x.createLinearGradient(0,820,0,1180);g.addColorStop(0,nk+'00');g.addColorStop(1,nk);x.fillStyle=g;x.fillRect(0,820,w,h);
- x.fillStyle=dk?pa:nk;x.font='26px Mono';x.fillText(LOC[s.id][1],60,74);x.textAlign='right';x.font=`34px ${LOC[s.id][2]}`;x.fillText(LOC[s.id][0],w-60,76);x.textAlign='left';
- x.fillStyle=pa;x.font='188px Lebowski';x.letterSpacing='-4px';['С НОВЫМ',`${s.y}-М ГОДОМ!`].forEach((t,i)=>{const q=Math.min(1,960/x.measureText(t).width);x.save();x.translate(58,1300+i*176);x.scale(q,1);x.fillText(t,0,0);x.restore()});
- x.letterSpacing='0px';x.font='600 42px Text';x.fillText(s.id==='you'?'Ну, это смотря где':s.n+(s.no?', тут он уже идёт':''),62,1552);
+ const tag=(t,f,X,Y,r)=>{x.font=f;const m=x.measureText(t).width;x.fillStyle=dk?nk:pa;x.fillRect(r?X-m-14:X-14,38,m+28,56);x.fillStyle=dk?pa:nk;x.textAlign=r?'right':'left';x.fillText(t,X,Y);x.textAlign='left'};tag(LOC[s.id][1],'26px Mono',60,74);tag(LOC[s.id][0],`34px ${LOC[s.id][2]}`,w-60,77,1);
+ x.fillStyle=pa;x.font='188px Lebowski';x.letterSpacing='0px';x.fontKerning='none';['С НОВЫМ',`${s.y}-М ГОДОМ!`].forEach((t,i)=>{const q=Math.min(1,960/x.measureText(t).width);x.save();x.translate(58,1300+i*176);x.scale(q,1);x.fillText(t,0,0);x.restore()});
+ x.fontKerning='auto';x.font='600 42px Text';x.fillText(s.id==='you'?'Ну, это смотря где':s.n+(s.no?', тут он уже идёт':''),62,1552);
  const got=S.filter(q=>stamps.has(q.id)),r=got.length>5?84:96;got.forEach((q,i)=>{const cx=60+r/2+i*(r+13);x.save();x.translate(cx,1690);x.rotate((i%3-1)*.16);x.strokeStyle=x.fillStyle=pa;x.lineWidth=4;x.beginPath();x.arc(0,0,r/2-3,0,7);x.stroke();const bb=box(String(q.y)),hh=r*.36,ww=Math.min(r*.68,hh*bb.w/bb.h);x.scale(ww/bb.w,hh/bb.h);x.font='200px Year';x.fillText(q.y,-bb.w/2+bb.x,bb.y-bb.h/2);x.restore()});
  x.fillStyle=pa;x.font='26px Mono';x.fillText('Кабинет времени',62,1840);if(got.length){x.textAlign='right';x.fillText(`${got.length} из ${N}`,w-62,1840);x.textAlign='left'}
  try{$('cImg').src=c.toDataURL('image/jpeg',.92)}catch{return}card.c=c;$('cImg').alt=`Открытка: с Новым ${s.y}-м годом`}

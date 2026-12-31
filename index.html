@@ -138,8 +138,8 @@ figcaption{display:flex;gap:16px;margin-top:9px;justify-content:space-between}fi
 
 /* штуки */
 .wd .row{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:clamp(28px,6vw,100px);align-items:end;margin-top:clamp(28px,6vh,70px)}.wd.solo .row{grid-template-columns:minmax(0,1fr)}
-.wid{user-select:none;-webkit-user-select:none}
-.months{display:grid;grid-template-columns:repeat(var(--n),max-content);gap:clamp(12px,1.5vw,22px) clamp(8px,1.5vw,24px)}.mon{display:grid;grid-template-columns:repeat(4,clamp(7.5px,1vw,15px));gap:2px;align-content:start;transition:opacity .2s}
+.wd .row:has(.months){align-items:last baseline}.wid{user-select:none;-webkit-user-select:none}
+.months{display:grid;grid-template-columns:repeat(var(--n),max-content);gap:clamp(12px,1.5vw,22px) clamp(8px,1.5vw,24px)}.mon{display:grid;grid-template-columns:repeat(4,var(--ms,clamp(9px,1.25vw,21px)));gap:2px;align-content:start;transition:opacity .2s}
 .mon i{aspect-ratio:1;background:var(--fg);transform:scale(0);transition:transform .4s var(--out);transition-delay:calc(var(--d)*2.5ms)}.in .mon i{transform:none}.mon.hi i{background:var(--c)}.mon.gh i{background:none;box-shadow:inset 0 0 0 1px var(--fg);opacity:.4}
 .months:hover .mon:not(:hover),.months.sel .mon:not(.cur){opacity:.35;min-height:0}.mon{min-height:0;padding:0;position:static;overflow:visible;background:none}.months.sel .mon.cur{opacity:1}
 .cap{line-height:1.36;margin-top:18px;font-weight:650;min-height:1.4em;font-variant-numeric:tabular-nums}
@@ -183,7 +183,7 @@ dialog h2{font-size:clamp(50px,8.4vw,128px);text-transform:uppercase}
 #card{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,5vw,70px);border-top:1px solid;padding-top:40px;align-items:center}#card img{width:100%;aspect-ratio:9/16;border:7px solid #fff;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #card h3{font-size:clamp(40px,5vw,78px)}#card p{margin:14px 0 22px;max-width:28em}.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.pick button{min-width:52px;height:46px;padding:0 13px;box-shadow:inset 0 0 0 1px var(--paper);font:400 25px/1 Year}.pick .on{background:var(--paper);color:var(--ink)}
 #cr{font-size:16px;margin-top:30px}#cr p{max-width:44em}#cr ul{padding:22px 0;list-style:none;margin:22px 0;border:1px solid;border-width:1px 0;columns:2 280px;gap:30px}#cr li{margin:0 0 9px;break-inside:avoid}
-#pX{margin:16px 0 22px;max-width:30em;font-size:clamp(18px,1.4vw,21px)}#pGo{--i:var(--i-r)}#ft{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;font:400 14px/1.3 Mono;font-stretch:75%}#bCr{min-height:44px;font:inherit;text-decoration:underline;text-underline-offset:4px;margin-right:auto}#dPas h2{font-size:clamp(46px,5.4vw,92px)}
+#pX{margin:16px 0 22px;max-width:30em;font-size:clamp(18px,1.4vw,21px)}#pGo{--i:var(--i-r)}#ft p{margin:0 0 0 auto;display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:flex-end}#ft{display:flex;gap:6px 26px;align-items:center;font:400 14px/1.3 Mono;font-stretch:75%}#bCr{min-height:44px;font:inherit;text-decoration:underline;text-underline-offset:4px;margin-right:auto}#dPas h2{font-size:clamp(46px,5.4vw,92px)}
 @media(min-width:1000px){#dPas .in{max-width:1560px;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(36px,5vw,90px);align-items:center;padding:56px var(--pad) 40px}#sts{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px);margin:30px 0 22px}#sts button{font-size:clamp(26px,2.6vw,42px)}#card{--ch:min(calc(100svh - 110px),62vw);grid-template-columns:calc(var(--ch)*.5625) clamp(170px,19vw,280px);gap:clamp(20px,2vw,34px);border:0;padding:0;align-items:end}#card h3{font-size:clamp(32px,3.2vw,50px)}#card .btn{max-width:100%}.pick button{min-width:46px;padding:0 9px;text-align:center}}
 .naomi{margin-top:22px;padding:18px 20px;background:var(--ink);color:var(--paper);max-width:34em}.naomi b{font:400 clamp(28px,2.6vw,40px)/1.1 Lebowski}.naomi p{margin-top:8px;font-size:17px}.naomi+*{margin-top:26px}dialog>.x{box-shadow:0 0 0 2px var(--ink)}@media(max-width:820px){#lst button{grid-template-rows:auto auto;row-gap:5px;grid-template-columns:clamp(110px,17vw,230px) 1fr;padding:10px 0}#lst b{grid-row:1/3}#lst small{grid-column:2;text-align:left}#lst small:empty{display:none}#lst button:has(small:empty) span{grid-row:1/3}}
 html,dialog{scrollbar-width:none}html::-webkit-scrollbar,dialog::-webkit-scrollbar{display:none}html:has(dialog[open]){overflow:hidden}
@@ -207,9 +207,9 @@ html,dialog{scrollbar-width:none}html::-webkit-scrollbar,dialog::-webkit-scrollb
  .v1 .g1{grid-column:1/9;margin-top:34px}.v1 .big{grid-column:1/-1;margin-top:26px}.v1 .g2{grid-column:7/13;margin-top:26px}.v1 .g1{grid-row:3}.v1 .g2{grid-row:4}.v1 .big{grid-row:5}.kj{margin-top:26px;font-size:14vw;grid-column:1/7;grid-row:4;align-self:end}
  .v2{display:block}.v2 .g1{margin-top:34px}.v2 .big{margin-top:30px;padding:0}
  .v3 .fit{width:100%}.v3 .g1{position:static;width:76vw;margin:34px 0 0 auto}.v3 .big{width:auto;margin-top:30px}
- .wd .row,.w-left .row{grid-template-columns:minmax(0,1fr);align-items:start}.wd .row>.big{order:-1}.ring{width:min(100%,46vh)}
+ .wd .row,.w-left .row{grid-template-columns:minmax(0,1fr);align-items:start}.wd .row:has(.months){align-items:start}.months{--ms:min(14px,calc((100vw - 2*var(--pad) - var(--n)*14px + 8px)/(4*var(--n))))}.wd .row>.big{order:-1}.ring{width:min(100%,46vh)}
  .born,.be{grid-template-columns:minmax(0,1fr);gap:10px}.born input{height:22vh;font-size:22vh}.born .bigy{height:20vh!important}
- .fst{flex-direction:column;text-align:center;padding-top:80px}.fst>div:last-child{justify-items:center}#card{grid-template-columns:minmax(0,1fr)}#card img{max-width:300px;margin:auto}
+ .fst{flex-direction:column;text-align:center;padding-top:80px}.fst>div:last-child{justify-items:center}#card{grid-template-columns:minmax(0,1fr)}#card img{max-width:none;margin:0}#ft{align-items:flex-start;padding-bottom:30px}#ft p{flex-direction:column;align-items:flex-end;gap:10px}
 }
 @media(max-width:420px){#top{font-size:16px}#top div{gap:13px}}
 .born input:focus-visible,#story input[inputmode]:focus-visible{outline:none;border-bottom-width:4px}
@@ -228,7 +228,7 @@ html,dialog{scrollbar-width:none}html::-webkit-scrollbar,dialog::-webkit-scrollb
 </main>
 <nav id="snav" aria-label="Главы"></nav>
 <dialog id="dAll" aria-label="Все залы"><button class="x" aria-label="Закрыть">✕</button><div class="in"><h2>В какой зал?</h2><ul id="lst"></ul></div></dialog>
-<dialog id="dPas" aria-label="Паспорт"><button class="x" aria-label="Закрыть">✕</button><div class="in pas"><section id="pp"><h2 id="pT"></h2><p id="pX"></p><button class="btn" id="pGo"></button><div id="sts"></div><div id="ft"><button id="bCr">Откуда картинки</button><span>averination</span><span>ly_valery</span></div></section>
+<dialog id="dPas" aria-label="Паспорт"><button class="x" aria-label="Закрыть">✕</button><div class="in pas"><section id="pp"><h2 id="pT"></h2><p id="pX"></p><button class="btn" id="pGo"></button><div id="sts"></div><div id="ft"><button id="bCr">Откуда картинки</button><p><span>averination</span><span>ly_valery</span></p></div></section>
 <section id="card"><img id="cImg" alt="Новогодняя открытка"><div class="cd"><h3>Открытка для сторис</h3><p id="cP"></p><div class="pick" id="pick"></div><button class="btn" id="cSave" hidden>Сохранить картинку</button></div></section></div></dialog>
 <dialog id="dCr" aria-label="Откуда картинки"><button class="x" aria-label="Закрыть">✕</button><div class="in"><h2>Откуда картинки</h2><div id="cr"></div></div></dialog>
 <div id="veil"></div><div id="grain"></div>
