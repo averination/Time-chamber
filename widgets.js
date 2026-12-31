@@ -4,7 +4,7 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),calm=matchMedia('(prefers-red
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const pl=(n,a,b,c)=>{const d=n%100,e=n%10;return d>10&&d<20?c:e===1?a:e>1&&e<5?b:c};
 const _m=document.createElement('canvas').getContext('2d');
-function box(s){_m.font='200px Year';const m=_m.measureText(s),z=_m.measureText('0'),l=m.actualBoundingBoxLeft,w=l+m.actualBoundingBoxRight,h=z.actualBoundingBoxAscent+z.actualBoundingBoxDescent;return{w:w||1,h:h||1,x:l,y:z.actualBoundingBoxAscent}}
+function box(s){_m.font='200px Lebowski';const m=_m.measureText(s),z=_m.measureText('0'),l=m.actualBoundingBoxLeft,w=l+m.actualBoundingBoxRight,h=z.actualBoundingBoxAscent+z.actualBoundingBoxDescent;return{w:w||1,h:h||1,x:l,y:z.actualBoundingBoxAscent}}
 function digits(s,stretch){s=String(s);const b=box(s);return`<svg viewBox="0 0 ${b.w.toFixed(1)} ${b.h.toFixed(1)}" ${stretch?'preserveAspectRatio="none"':''} aria-hidden="true"><text x="${b.x}" y="${b.y}" font-size="200">${s}</text></svg>`}
 
 // ── календари: год на 1 января, на 31 декабря и когда сменился
@@ -70,9 +70,9 @@ const W_={
  clock(){ // три циферблата: устройство гостя, Аддис-Абеба, счёт от рассвета
   const face=(l,c)=>`<div><span>${l}</span><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="var(--fg)"/>${Array.from({length:12},(_,i)=>`<path d="M100 13V${i%3?20:28}" stroke="var(--bg)" stroke-width="${i%3?2:5}" transform="rotate(${i*30} 100 100)"/>`).join('')}<path class="h" d="M100 112V54" stroke="var(--bg)" stroke-width="9"/><path class="m" d="M100 116V26" stroke="${c?'var(--c)':'var(--bg)'}" stroke-width="5"/></svg><b></b></div>`;
   const e=el(`<div><p class="nyh">Который сейчас час</p><div class="clocks">${face('У тебя')}${face('В Аддис-Абебе')}${face('Как скажет эфиоп',1)}</div><p class="cap"></p></div>`),f=[...e.querySelectorAll('.clocks>div')],c=e.querySelector('.cap');
-  const t=()=>{if(!e.isConnected&&t.c)return clearInterval(id);t.c=e.isConnected;const n=new Date(),a=new Date(+n+108e5),h=a.getUTCHours(),m=a.getUTCMinutes(),p=x=>String(x).padStart(2,'0'),T=[[n.getHours(),n.getMinutes()],[h,m],[(h+18)%12,m]];
-   f.forEach((x,i)=>{const[q,k]=T[i];x.querySelector('.h').setAttribute('transform',`rotate(${(q%12+k/60)*30} 100 100)`);x.querySelector('.m').setAttribute('transform',`rotate(${k*6} 100 100)`);x.querySelector('b').innerHTML=i<2?q+':'+p(k):`${q||12}:${p(k)} <small>${h>5&&h<18?'дня':'ночи'}</small>`});
-   const d=180+n.getTimezoneOffset(),u=Math.abs(d),w=(u>59?Math.floor(u/60)+' ч':'')+(u%60?' '+u%60+' мин':'');c.textContent=(d?`В Аддис-Абебе на ${w.trim()} ${d<0?'меньше':'больше'}, чем у тебя.`:'В Аддис-Абебе столько же, сколько у тебя.')+' Но эфиоп назовёт то, что на правых часах'};
+  const t=()=>{if(!e.isConnected&&t.c)return clearInterval(id);t.c=e.isConnected;const n=new Date(),a=new Date(+n+108e5),h=a.getUTCHours(),m=a.getUTCMinutes(),p=x=>String(x).padStart(2,'0'),T=[[n.getHours(),n.getMinutes()],[h,m],[(h+18)%12||12,m]];
+   f.forEach((x,i)=>{const[q,k]=T[i];x.querySelector('.h').setAttribute('transform',`rotate(${(q%12+k/60)*30} 100 100)`);x.querySelector('.m').setAttribute('transform',`rotate(${k*6} 100 100)`);x.querySelector('b').textContent=p(q)+':'+p(k)});
+   const d=180+n.getTimezoneOffset(),u=Math.abs(d),w=(u>59?Math.floor(u/60)+' ч':'')+(u%60?' '+u%60+' мин':'');c.textContent=(d?`В Аддис-Абебе на ${w.trim()} ${d<0?'меньше':'больше'}, чем у тебя.`:'У тебя с Аддис-Абебой нет разницы во времени.')+' Но эфиоп назовёт то, что на правых часах'};
   const id=setInterval(t,1000);t();return e},
  gap({m,a,b,x,y,b1}){
   const e=el(`<div><p class="cap" style="margin:0 0 14px">${m}</p><div class="gap">${Array.from({length:b-a+1},(_,i)=>{const d=a+i,c=d>=x&&d<=y;return`<span class="${c?'cut':''}" style="--d:${d-x}">${d}</span>`}).join('')}</div><div class="rowb"><button class="btn">${b1}</button></div></div>`),g=e.querySelector('.gap'),bt=e.querySelector('button');

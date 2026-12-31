@@ -134,7 +134,7 @@ const drum=(()=>{const D=$('drum'),A=22*Math.PI/180;let q=0,v=null,g=null,raf=0,
  return{open(){$('dAll').showModal();C.forEach((c,k)=>{const m=c.querySelector('img');if(!m.src)m.src=`img/t_${S[k].id}.webp`});on=-1;const k=Math.max(0,near);v=null;q=calm?k:k-1.6;on0=k;fit();paint();go2(k);$('dGo').focus({preventScroll:true})}}})();
 $('bAll').onclick=()=>drum.open();
 $('bPas').onclick=()=>passport();
-$('bSnd').onclick=()=>{audio(!sound);$('bSnd').setAttribute('aria-pressed',sound);$('bSnd').firstChild.textContent='Звук';if(sound)mood(S[near].id)};
+$('bSnd').onclick=()=>{audio(!sound);$('bSnd').setAttribute('aria-pressed',sound);if(sound)mood(S[near].id)};
 function count(){$('cnt').hidden=!stamps.size;$('cnt').textContent=stamps.size;$('bPas').setAttribute('aria-label',`Паспорт, штампов: ${stamps.size}`)}
 let sid=0;
 function stamp(s){const b=box(String(s.y)),w=Math.min(150,62*b.w/b.h*1.2),i='sp'+sid++,sx=w/b.w,sy=62/b.h;
@@ -152,12 +152,12 @@ async function card(){const my=++cardT,s=S[pick],[pa,nk,ac]=PAL[s.id],dk=s.id===
  const w=1080,h=1920,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=dk?nk:pa;x.fillRect(0,0,w,h);
  const ph=1340,k=Math.max(ph/s.ih,w/s.iw),iw=s.iw*k,ih=s.ih*k,ox=clamp(w/2-s.P.fx*iw,w-iw,0);
  const b=box(String(s.y)),rt=b.w/b.h,bot=s.P.yb*ih,ah=bot-130;let yw=Math.min(w*.9,ah*rt*1.25),yh=Math.min(ah,yw/rt*1.5);if(s.y<10)yw=Math.min(yw,yh*rt*1.35);
- x.save();x.translate(w/2-yw/2,bot-yh);x.scale(yw/b.w,yh/b.h);x.fillStyle=dk?pa:ac;x.font='200px Year';x.fillText(s.y,b.x,b.y);x.restore();
+ x.save();x.translate(w/2-yw/2,bot-yh);x.scale(yw/b.w,yh/b.h);x.fillStyle=dk?pa:ac;x.font='200px Lebowski';x.fillText(s.y,b.x,b.y);x.restore();
  x.drawImage(fg,ox,0,iw,ih);x.fillStyle=nk;x.fillRect(0,ih-6,w,h);const g=x.createLinearGradient(0,820,0,1180);g.addColorStop(0,nk+'00');g.addColorStop(1,nk);x.fillStyle=g;x.fillRect(0,820,w,h);
  const tag=(t,f,X,Y,r)=>{x.font=f;const m=x.measureText(t).width;x.fillStyle=dk?nk:pa;x.fillRect(r?X-m-14:X-14,38,m+28,56);x.fillStyle=dk?pa:nk;x.textAlign=r?'right':'left';x.fillText(t,X,Y);x.textAlign='left'};tag(LOC[s.id][1],'26px Mono',60,74);tag(LOC[s.id][0],`34px ${LOC[s.id][2]}`,w-60,77,1);
  x.fillStyle=pa;x.font='188px Lebowski';x.letterSpacing='0px';x.fontKerning='none';['С НОВЫМ',`${s.y}-М ГОДОМ!`].forEach((t,i)=>{const q=Math.min(1,960/x.measureText(t).width);x.save();x.translate(58,1300+i*176);x.scale(q,1);x.fillText(t,0,0);x.restore()});
  x.fontKerning='auto';x.font='600 42px Text';x.fillText(s.id==='you'?'Ну, это смотря где':s.n+(s.no?', тут он уже идёт':''),62,1552);
- const got=S.filter(q=>stamps.has(q.id)),r=got.length>5?84:96;got.forEach((q,i)=>{const cx=60+r/2+i*(r+13);x.save();x.translate(cx,1690);x.rotate((i%3-1)*.16);x.strokeStyle=x.fillStyle=pa;x.lineWidth=4;x.beginPath();x.arc(0,0,r/2-3,0,7);x.stroke();const bb=box(String(q.y)),hh=r*.36,ww=Math.min(r*.68,hh*bb.w/bb.h);x.scale(ww/bb.w,hh/bb.h);x.font='200px Year';x.fillText(q.y,-bb.w/2+bb.x,bb.y-bb.h/2);x.restore()});
+ const got=S.filter(q=>stamps.has(q.id)),r=got.length>5?84:96;got.forEach((q,i)=>{const cx=60+r/2+i*(r+13);x.save();x.translate(cx,1690);x.rotate((i%3-1)*.16);x.strokeStyle=x.fillStyle=pa;x.lineWidth=4;x.beginPath();x.arc(0,0,r/2-3,0,7);x.stroke();const bb=box(String(q.y)),hh=r*.36,ww=Math.min(r*.68,hh*bb.w/bb.h);x.scale(ww/bb.w,hh/bb.h);x.font='200px Lebowski';x.fillText(q.y,-bb.w/2+bb.x,bb.y-bb.h/2);x.restore()});
  x.fillStyle=pa;x.font='26px Mono';x.fillText('Кабинет времени',62,1840);if(got.length){x.textAlign='right';x.fillText(`${got.length} из ${N}`,w-62,1840);x.textAlign='left'}
  try{$('cImg').src=c.toDataURL('image/jpeg',.92)}catch{return}card.c=c;$('cImg').alt=`Открытка: с Новым ${s.y}-м годом`}
 $('cP').textContent='Выбери год. Чтобы сохранить, зажми картинку';
@@ -187,7 +187,7 @@ let lw=0;addEventListener('resize',()=>{size();onScroll();lw=innerWidth});
 try{history.scrollRestoration='manual'}catch{}
 const h0=fromHash();if(h0>=0)p=h0;
 count();size();
-Promise.all([document.fonts.load('200px Year','2027'),document.fonts.load('40px Lebowski','Год'),document.fonts.load('26px Mono','Год'),document.fonts.load('40px Loc','२'),document.fonts.load('40px Yuji','令'),0,document.fonts.load('500 17px Text','Год')]).catch(()=>{}).then(()=>{
+Promise.all([document.fonts.load('200px Lebowski','2027'),document.fonts.load('40px Lebowski','Год'),document.fonts.load('26px Mono','Год'),document.fonts.load('40px Loc','२'),document.fonts.load('40px Yuji','令'),0,document.fonts.load('500 17px Text','Год')]).catch(()=>{}).then(()=>{
  sc.forEach((o,k)=>o&&setYear(o,S[k].y));make(Math.round(p));size();draw();requestAnimationFrame(tick);
  if(Math.round(p)===HOME&&!calm){hint.t=setTimeout(()=>{if(near===HOME&&scrollY<5&&!go&&!drag){hint(1);const a=p;go={a,b:a+.14,d:500,s:performance.now(),end(){run(a+.14,a,500)}};setTimeout(()=>hint(0),3200)}},3400)}});
 }
