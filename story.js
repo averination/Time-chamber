@@ -86,7 +86,11 @@ const TN={i:'ink',p:'paper',a:'acc'};
 // строки заголовка: ширину подгоняем, просветы считаем по чернилам букв (хвосты Д, Ц и крышки Й, Ё)
 const MC=document.createElement('canvas').getContext('2d');
 const inkOf=t=>{MC.font='100px Lebowski';const m=MC.measureText(t.toUpperCase());return{a:m.actualBoundingBoxAscent/100,d:Math.max(0,m.actualBoundingBoxDescent/100),A:m.fontBoundingBoxAscent/100,D:m.fontBoundingBoxDescent/100}};
-function fitAll(root){const cap=inkOf('Н').a;root.querySelectorAll('.fit').forEach(h=>{const W=h.clientWidth;if(!W)return;const sp=[...h.children],m=innerWidth<=820,max=innerHeight*(m?+h.dataset.m||.5:+h.dataset.h||.62),top=innerHeight*.42,k=sp.map(s=>inkOf(s.textContent));
+// влезает в одну строку и остаётся крупным: не ломаем
+function oneLine(h,W,m){if(!h._l){h._l=h.innerHTML;h._n=h.children.length;h._t=[...h.children].map(s=>s.textContent).join(' ')}if(h._n<2)return;
+ MC.font='100px Lebowski';const w=MC.measureText(h._t.toUpperCase()).width-1.2*h._t.length,one=W/w*100>=innerWidth*(m?.108:.074);
+ if(one===(h.children.length===1))return;h.innerHTML=one?'<span></span>':h._l;if(one)h.firstChild.textContent=h._t}
+function fitAll(root){const cap=inkOf('Н').a;root.querySelectorAll('.fit').forEach(h=>{const W=h.clientWidth;if(!W)return;const m=innerWidth<=820;oneLine(h,W,m);const sp=[...h.children],max=innerHeight*(m?+h.dataset.m||.5:+h.dataset.h||.62),top=innerHeight*.42,k=sp.map(s=>inkOf(s.textContent));
  let z=sp.map(s=>{s.style.fontSize='100px';return Math.min(top,W/(s.offsetWidth||1)*99.4)});const lo=Math.min(...z);z=z.map(x=>Math.min(x,lo*1.55));sp.forEach((s,i)=>{if(i&&'eq' in s.dataset)z[i]=z[i-1]});
  const step=()=>z.map((x,i)=>i?cap*x+Math.max(.2*cap*Math.min(x,z[i-1]),k[i-1].d*z[i-1]+(k[i].a-cap)*x+.075*x):k[0].a*x);
  const f=Math.min(1,max/step().reduce((a,b)=>a+b,0));z=z.map(x=>x*f);const st=step(),b=q=>(1-(q.A+q.D))/2+q.A;
